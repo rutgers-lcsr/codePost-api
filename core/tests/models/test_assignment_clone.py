@@ -246,6 +246,35 @@ class CourseCloneTests(TestCase):
         self.assertEqual(cloned_category.resources.first().target_path, "helper.py")
         self.assertEqual(cloned_category.resources.first().file.assignment_id, cloned_assignment.id)
 
+    def _clone_serializer(self, user, clone_from):
+        request = APIRequestFactory().post("/courses/", {})
+        request.user = user
+        request.auth = "a" * 40
+        return CourseSerializer(
+            data={"name": "Cloned", "period": "S2027", "cloneFrom": clone_from},
+            context={"request": request},
+        )
+
+    def test_clone_from_a_course_the_user_does_not_staff_is_rejected(self):
+        # Used to create an empty course and log a warning, so the instructor
+        # believed the clone had worked.
+        outsider = User.objects.create_user(username="out@clone.org", email="out@clone.org", password="pw")
+        outsider.profile.organization = self.org
+        outsider.profile.canCreateCourses = True
+        outsider.profile.save()
+
+        serializer = self._clone_serializer(outsider, self.source_course.id)
+
+        self.assertFalse(serializer.is_valid())
+        self.assertIn("cloneFrom", serializer.errors)
+        self.assertFalse(Course.objects.filter(name="Cloned").exists())
+
+    def test_clone_from_a_missing_course_is_rejected(self):
+        serializer = self._clone_serializer(self.user, 999999)
+
+        self.assertFalse(serializer.is_valid())
+        self.assertIn("cloneFrom", serializer.errors)
+
 
 class AssignmentCloneLifecycleResetTests(TestCase):
     """A clone must land fully inert: draft, upload disabled, no schedules — the

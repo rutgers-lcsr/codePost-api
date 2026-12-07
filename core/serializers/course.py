@@ -118,6 +118,15 @@ class CourseSerializer(ModelSerializerWithPOSTCheck):
 
     return newData
 
+  def validate_cloneFrom(self, value):
+    # Refuse here, before the course exists: create() used to log a warning and
+    # hand back an empty course, which reads as a clone that worked.
+    user = self.context['request'].user
+    source_course = Course.objects.filter(id=value).first()
+    if source_course is None or not (user.is_superuser or isCourseStaff(user, source_course)):
+      raise serializers.ValidationError("You can only clone a course you are on the staff of.")
+    return value
+
   def create(self, validated_data):
     from core.views.course import generate_invite_code
 
