@@ -19,21 +19,29 @@ This page covers the full instructor lifecycle for assignments — from creation
 3. **Add files** — Upload assignment files (starter code, helper files, test resources).
 4. **Build the rubric** — Create rubric categories and comments before grading begins.
 5. **Set up tests** _(optional)_ — Configure the execution environment and autograder tests.
-6. **Announce** — Set the **Status** badge to **Visible** (students see the name, due date, and description) or **Preview** (they can also read the hand-out files). Optionally set **Publish at** to open automatically on schedule.
-7. **Publish** — Students can submit (with **Allow student upload** on). The assignment **Closes** by itself when the deadline (plus any late window) passes.
-8. **Grade** — Assign graders, review submissions, apply rubric, finalize.
-9. **Release feedback** — Use the **Feedback** badge: release everything at once, per student as you finalize, or live as you type. See [Grading, Release & Exports](/docs/instructor-grading-publishing).
+6. **Announce** — Set the **Stage** to **Visible** (students see the name, due date, and description) or **Preview** (they can also read the hand-out files). Optionally set **Publish at** to open automatically on schedule.
+7. **Publish** — Students can submit (with **Allow student upload** on). The Stage picker of a Published assignment has a **Notify students** button that emails the class. The assignment **Closes** by itself when the deadline (plus any late window) passes.
+8. **Grade** — Graders claim submissions from the queue, review them, apply the rubric, and finalize.
+9. **Release feedback** — Open the **Stage** picker and choose a feedback mode: release everything at once, per student as you finalize, or live as you type. See [Grading, Release & Exports](/docs/instructor-grading-publishing).
 
 ---
 
-## The Status and Feedback badges
+## The Stage badge
 
-Every assignment row carries two colored badges. Click either to open a picker where each
-option explains itself.
+Every assignment row carries one colored badge, **Stage**, with a line under it for whatever
+else applies: the feedback mode, "Past due date", "grades hidden". Click it to open a picker
+that starts with one sentence — what students can see and do right now — and then shows the
+two things it controls side by side. Every option explains itself.
 
-**Status** controls the *work*:
+![The stage picker](/assets/docs/instructor_status_picker.png)
 
-![The assignment status picker](/assets/docs/instructor_status_picker.png)
+Rows also carry at most one green button for the move they are waiting for: **Publish** on a
+draft, or **Release feedback** once every submission is graded and feedback is still hidden. Each
+opens the same confirmation the picker does; a row with nothing waiting shows no button. A closed
+assignment still being graded says how many submissions are waiting in the grading queue under its
+badge — graders claim those themselves.
+
+**Work** (the left column) controls the *work*:
 
 | Status | Students see it | Read files | Submit |
 | --- | :---: | :---: | :---: |
@@ -45,53 +53,71 @@ option explains itself.
 | **Archived** | ✗ | ✗ | ✗ |
 
 - **Closed usually happens by itself** when the due date (plus any late window) passes —
-  the badge shows a small clock icon. Extend the due date to reopen, or set Closed
+  the badge says "Past due date" underneath. Extend the due date to reopen, or set Closed
   yourself to end submissions early.
 - **Publish at** (Settings > General) schedules an automatic move to Published from
   Visible or Preview, checked every few minutes.
 - Moving backwards never deletes anything — submissions and grades are kept.
 
-**Feedback** controls the *grading* — see
+**Feedback** (the right column) controls the *grading* — see
 [Grading, Release & Exports](/docs/instructor-grading-publishing) for the four feedback
-modes (Hidden, Live, Per student, Released), grade masking, and scheduled release.
+modes (Hidden, Live, Per student, Released), the **Hide numeric grades** checkbox under
+them, and scheduled release.
 
 ---
 
 ## Creating an assignment
 
-From **Assignments > Overview**, click **New Assignment**. You have two options:
+From **Assignments > All assignments**, click **Add assignment**. The **Create an assignment** dialog offers two ways to start.
 
-### New assignment
+### Start from scratch
 
-- **Name** — must be unique within the course (max 32 characters).
-- **Points** — total points available (≥ 0). Used as the starting score in subtractive grading mode.
-- **Allow student upload** — toggle on if students should upload their own submissions.
-- **Visible** — off creates the assignment as a **Draft**; on creates it in **Preview** so
-  students can see it and read the hand-out. Adjust anytime with the Status badge.
-- **Due Date** — optional; submissions after this date are marked late.
+1. Enter a **Name**. It must be unique within the course (32 characters at most).
+2. Enter the **Points** available (0 or more). In subtractive grading this is the score a submission starts from.
+3. Answer **Do you want students to be able to submit directly to codePost?** Choose **No** if you will upload the submissions yourself.
+4. If you chose **Yes**, set a due date, then answer **Do you want students to be able to submit right away?**
+   - **No** creates the assignment as a **Draft**. Students cannot see it.
+   - **Yes** creates it in **Preview**. Students can see it and read the hand-out files.
+5. Click **Create**.
 
-### Clone from existing
+> [!WARNING]
+> Answering **Yes** to "submit right away" does not open submissions. Students can submit only when the **Stage** is **Published**. Set the Stage from the badge on the assignment's row when you are ready.
 
-Select any assignment from any course in your organization. Cloning copies the rubric, environment, assignment files, test categories, and all configuration — but not student submissions. The clone lands as a **Draft** with student upload off and dates cleared, so it can never accept submissions by accident. This is useful when reusing assignments across terms.
+### Clone existing assignment
+
+Choose **Clone existing assignment**, then pick an assignment from any of your courses under **Assignment to clone**. Cloning copies the rubric, environment, assignment files, test categories, and all configuration, but not student submissions. The clone lands as a **Draft** with student upload off and dates cleared, so it cannot accept submissions by accident. Use this to reuse an assignment across terms.
+
+### The Get started checklist
+
+Open the **Configure** menu on an assignment's row (the gear icon) and choose **Get started**. The **Setup** dialog lists six steps and ticks off the ones you have done: **Create assignment**, **Add students**, **Upload submissions**, **Configure upload**, **Create tests**, and **Create rubric**. Each unfinished step links to the place where you do it.
 
 ---
 
 ## Assignment settings
 
-Open any assignment's **Settings** (gear icon) to access four tabs of configuration.
+Open the **Configure** menu on an assignment's row (the gear icon) and choose **Settings**. The dialog has seven tabs: **General**, **Resources**, **Environment**, **Submission**, **Grading**, **Publishing**, and **AI**.
 
 ### General tab
 
-| Setting                | Description                                                                                                    |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Name**               | Assignment name (unique per course).                                                                           |
-| **Points**             | Total points (≥ 0).                                                                                            |
-| **Explanation**        | Markdown text shown to students (instructions, expectations, etc.). Toggle **Preview** to see rendered output. |
-| **Sort Key**           | Integer that controls assignment ordering in the list. Lower numbers appear first.                             |
-| **Publish at**         | Optional: automatically move a Visible/Preview assignment to Published at this time.                           |
-| **Hide from sections** | Multi-select specific sections; the assignment will be invisible to students in those sections.                |
-| **Assignment Files**   | Manage starter code, helper files, and test resources (see [Assignment files](#assignment-files) below).       |
-| **Data Sets**          | Upload large data files for use by the autograder environment.                                                 |
+| Setting         | Description                                                                                                    |
+| --------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Name**        | Assignment name (unique per course).                                                                           |
+| **Points**      | Total points (0 or more).                                                                                      |
+| **Explanation** | Markdown text shown to students (instructions, expectations, etc.). Toggle **Preview** to see rendered output. |
+| **Hide from**   | Pick sections; the assignment is invisible to students in those sections.                                      |
+| **Publish at**  | Optional: automatically move a Visible or Preview assignment to Published at this time.                        |
+
+### Resources tab
+
+| Sub-tab                 | What it holds                                                                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Files**               | Starter code, helper files, and test resources (see [Assignment files](#assignment-files) below).                                              |
+| **Datasets**            | Large data files for the autograder environment (see [Data Sets](/docs/instructor-environment-testing#data-sets)).                             |
+| **Student assignments** | Which dataset variant each student receives. Appears only when a dataset has [per-student variants](/docs/instructor-environment-testing#per-student-dataset-variants). |
+
+### Environment tab
+
+A terminal inside the assignment's execution environment. Use it to check that your files and packages are in place before students submit. See [Environment & Testing Ops](/docs/instructor-environment-testing).
 
 ### Submission tab
 
@@ -104,6 +130,8 @@ Open any assignment's **Settings** (gear icon) to access four tabs of configurat
 | **Max late days**          | Maximum number of days a late submission is accepted (default: 2).                                                                      |
 | **Late deductions**        | Array of point penalties per day late (e.g., `[5, 10]` means −5 on day 1, −10 on day 2).                                                |
 
+See [Late Work & Due Dates](/docs/instructor-late-policy) for the grace period, how late days are counted, and late-day credits.
+
 ### Grading tab
 
 | Setting                             | Description                                                                                                                                |
@@ -111,24 +139,31 @@ Open any assignment's **Settings** (gear icon) to access four tabs of configurat
 | **Additive grading**                | Grade starts at 0 (additive) instead of the assignment point total (subtractive).                                                          |
 | **Rubric-only mode**                | Graders must link every comment to a rubric comment — no freeform comments.                                                                |
 | **Collaborative rubric**            | Admins and graders can create/edit rubric comments inline while grading in the Code Console.                                               |
-| **Graders can edit submissions**    | Graders can modify student files (e.g., to fix a compilation issue and re-test).                                                           |
-| **Frequently used rubric comments** | Show the 10 most-used rubric comments at the top of the rubric panel for faster grading.                                                   |
+| **Graders can edit**                | Graders can modify student files (e.g., to fix a compilation issue and re-test).                                                           |
+| **Freq. rubric comments**           | Show the 10 most-used rubric comments at the top of the rubric panel for faster grading.                                                   |
 | **Execute files on submit**         | Auto-run submission files on upload (cached output).                                                                                       |
 | **Run tests on submit**             | Auto-run autograder test cases when a submission is uploaded.                                                                              |
 | **Tests affect grade**              | Include autograder test results in the grade calculation.                                                                                  |
 | **Anonymous grading**               | Graders cannot see which student(s) submitted. (If the course has an anonymous grading default, new assignments inherit it automatically.) |
 
+#### Anonymous grading
+
+Turn on **Anonymous grading** on the Grading tab to hide student identities from graders while they grade.
+
+- Course admins, supergraders, and section leaders can still see who submitted.
+- Turn it on before grading begins. A grader who has already opened a submission has seen the student's name.
+
 ### Publishing tab
 
 | Setting                      | Description                                                                                                        |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| **Feedback flow**            | How grading becomes visible: Hidden, Live, Per student, or Released — the same choice as the Feedback badge.       |
+| **Feedback flow**            | How grading becomes visible: Hidden, Live, Per student, or Released — the same choice as the Stage picker's Feedback column. |
 | **Release at**               | Optional: automatically release feedback at this time (only while the flow is Hidden or Per student).              |
 | **Show graders**             | Override the course-level setting for whether students see who graded them. `null` = use course default.           |
-| **Hide grades**              | Mask numeric grades in any revealing feedback mode — students see comments and the rubric but no number.           |
-| **Comment feedback**         | Students can provide feedback (thumbs up/down) on rubric comments.                                                 |
-| **Allow regrade requests**   | Students can submit questions or regrade requests after grading.                                                   |
-| **Regrade deadline**         | Cutoff date for new regrade requests.                                                                              |
+| **Hide grades**              | Mask numeric grades in any revealing feedback mode — students see comments and the rubric but no number. Also a checkbox in the Stage picker. |
+| **Student feedback**         | Students can provide feedback (thumbs up/down) on rubric comments.                                                 |
+| **Regrade requests**         | Students can submit questions or regrade requests after grading.                                                   |
+| **Deadline**                 | Cutoff date for new regrade requests.                                                                              |
 
 ### AI tab
 
@@ -198,7 +233,7 @@ Once configured, graders see a **Generate** button (robot icon) on every comment
 
 1. Select code lines and start a comment (optionally linking a rubric item).
 2. Optionally type a draft — the AI will refine it.
-3. Click **Generate** (or press `Ctrl+G`) — the AI fills in the comment text.
+3. Click **Generate** — the AI fills in the comment text.
 4. Review and edit the generated text before saving.
 
 The AI uses the selected code, linked rubric item, grader draft, and your system prompt to produce the comment. Graders always have the final say — generated text is a draft, not auto-posted.
@@ -242,7 +277,7 @@ Generated test scripts are always returned as drafts for you to review and refin
 
 ## Assignment files
 
-Assignment files are the starter code, helper libraries, and test resources you provide to students and the autograder. Manage them from **Settings > General > Assignment Files**.
+Assignment files are the starter code, helper libraries, and test resources you provide to students and the autograder. Manage them from **Settings > Resources > Files**.
 
 ### Adding files
 
@@ -284,7 +319,7 @@ Navigate to **Assignments > Rubrics** or open a specific assignment's rubric tab
 
 ### Import / Export
 
-- **Import**: Upload a rubric file (CSV or JSON) to bulk-create categories and comments.
+- **Import**: Upload a rubric file in `.json` format to bulk-create categories and comments. The upload replaces the assignment's existing rubric.
 - **Export**: Download the current rubric as a file for reuse or backup.
 - **Merge duplicates**: Use the merge tool to combine rubric comments that overlap.
 
@@ -313,10 +348,10 @@ When **Allow student upload** is enabled, students submit through the Student Co
 
 ### Instructor bulk upload
 
-From **Assignments > Upload**:
+Open **Manage submissions** on the assignment's row (the upload icon):
 
-- **Single upload**: Upload one submission for a specific student.
-- **Bulk upload**: Drag a zip file organized by student email folders (e.g., `student@email.com/file.py`). Partner submissions use folder names with `+`-separated emails.
+- **Single submission**: Upload one submission for a specific student.
+- **Multiple submissions**: Drag a zip file organized by student email folders (e.g., `student@email.com/file.py`). Partner submissions use folder names with `+`-separated emails.
 - **Import**: Import submissions from external sources.
 
 For full details, see [Uploading Submissions](/docs/submission-upload).
@@ -329,7 +364,7 @@ The assignments table shows live counts: **total**, **finalized**, **in-progress
 
 ## Assignment analytics
 
-Each assignment has an **Analytics** view that surfaces aggregated views of grading progress and student performance. Open it from **Assignments > {name} > Analytics**.
+Each assignment has an **Analytics** view that surfaces aggregated views of grading progress and student performance. Open it with the **Analyze grades & stats** icon on the assignment's row and choose **View stats**.
 
 You need the `view_assignment_statistics` capability — course admins have it by default.
 
@@ -366,12 +401,12 @@ Before grading starts, confirm:
 
 - **Rubric readiness** — all categories and comments are in place.
 - **Grader staffing** — graders are added to the course and assigned to [sections](/docs/instructor-sections) if applicable.
-- **Drawing submissions** — graders use **Draw** to claim unclaimed submissions from the queue. You can filter by section.
+- **Claiming submissions** — graders take work from the queue themselves: **Grade next** claims one submission and opens it, and **Claim** adds submissions to their list. Nobody assigns submissions to graders. See the [Grader Guide](/docs/grader).
 - **Finalize/publish plan** — clarify when grading should be done and when you plan to release grades.
 - **Escalation path** — how graders flag edge cases, policy questions, or regrade-worthy situations.
 
 > [!TIP]
-> Align grader sections before grading starts so graders draw only from their assigned pool. This prevents duplicated effort.
+> Agree before grading starts which sections each grader covers. Graders can filter the queue by section, which keeps two people from working the same pool.
 
 ---
 
@@ -379,13 +414,13 @@ Before grading starts, confirm:
 
 ### Bulk finalize / unfinalize / release
 
-From an assignment's **Bulk Edit** action, you can finalize or unfinalize all submissions at once. When finalizing submissions that have no assigned grader, the system assigns you as the grader automatically. Unfinalizing does **not** remove that grader.
+From **Bulk edit** in an assignment's **Configure** menu, you can finalize or unfinalize all submissions at once. When finalizing submissions that have no assigned grader, the system assigns you as the grader automatically. Unfinalizing does **not** remove that grader.
 
-**Release claimed submissions back to the queue** unassigns the grader from every claimed, unfinalized submission so graders can **Draw** them again. Finalized submissions are left untouched. Use this if submissions ended up assigned to the wrong person, for example after a bulk finalize followed by a bulk unfinalize.
+**Release claimed submissions back to the queue** unassigns the grader from every claimed, unfinalized submission so graders can claim them again. Finalized submissions are left untouched. Use this if submissions ended up assigned to the wrong person, for example after a bulk finalize followed by a bulk unfinalize.
 
 ### Download grades
 
-From **Assignments > Download Grades**, export a CSV with student emails and grades. Available per-assignment or for all assignments at once. Option to treat missing submissions as zero.
+Click **Download grades** above the assignments table to export a CSV with student emails and grades for every assignment, or choose **Download grades** from the **Analyze grades & stats** menu on one assignment's row for that assignment alone. You can treat missing submissions as zero. For a view of every student across every assignment, see [Gradebook & Grade Export](/docs/instructor-gradebook).
 
 ---
 
@@ -396,7 +431,7 @@ If **Allow regrade requests** is enabled in settings:
 1. After grades are published, students can submit regrade requests through the Student Console.
 2. You can add custom **regrade instructions** (Markdown) explaining your policy.
 3. Set a **regrade deadline** to stop accepting new requests after a certain date.
-4. Manage requests from **Assignments > {name} > Regrades**, which shows a filterable table of all requests and their statuses.
+4. Manage requests from **View Regrades** in the **Analyze grades & stats** menu on the assignment's row, which shows a filterable table of all requests and their statuses.
 
 ---
 
@@ -419,4 +454,6 @@ Before publishing grades:
 - [Managing Sections](/docs/instructor-sections)
 - [Environment & Testing Ops](/docs/instructor-environment-testing)
 - [Grading, Release & Exports](/docs/instructor-grading-publishing)
+- [Late Work & Due Dates](/docs/instructor-late-policy)
+- [Gradebook & Grade Export](/docs/instructor-gradebook)
 - [Uploading Submissions](/docs/submission-upload)

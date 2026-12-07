@@ -45,19 +45,13 @@ When someone signs up as an **instructor** with an email that matches your organ
 > [!IMPORTANT]
 > Approval is irreversible in the sense that the user is now an active instructor — if they shouldn't be, you can demote them, remove their access from specific courses, or remove them from the organization entirely. Deny **before** approving when in doubt.
 
-### Impersonating users
+### How users are created
 
-For support and debugging, organization admins can impersonate users within their own organization. Impersonation issues a fresh JWT and logs the event as an **audit** record (visible in system logs, not in the course Activity Log).
+You add a user to the organization by adding their email to a course. The account is created the next time they sign in. If your organization uses SSO, codePost relies on it to authenticate them.
 
-**Permission scope:**
+### Signing in as another user
 
-- **Org admins / staff / superusers:** can impersonate any user in the organization.
-- **Course admins:** can only impersonate students and graders in courses they administer.
-- **Course-scoped requests (API keys):** can only impersonate members of the scoped course.
-
-#### Users
-
-Users are the backbone of the codePost system. Users can be added to the organization by adding their email to a course. A user will automatically be created next time they sign in. If an Organization uses SSO, codePost assumes SSO handles user authentication.
+Organization admins cannot sign in as another user. Platform staff can, from the staff console, for support and debugging. Each use is recorded in the system audit log, not in the course Activity Log. If you need a problem reproduced as a specific user, contact the people who run your codePost installation.
 
 ## Managing Courses
 

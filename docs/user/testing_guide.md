@@ -14,8 +14,8 @@ It is written to match the current backend parser behavior.
 
 ## Where to find testing in the UI
 
-1. Go to **Admin Console > Assignments > Environment**.
-2. Select an assignment from **Environment & Tests**.
+1. In the Admin Console, open **Assignments > Environment & Tests**.
+2. Select an assignment.
 3. Select a **Test Category** (or create one).
 4. Open the **Test Script** editor.
 5. Use **Code**, **Split Preview**, or **Builder** view.

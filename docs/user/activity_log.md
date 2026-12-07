@@ -55,12 +55,29 @@ Filters combine with AND semantics. Clear a filter by clicking its **×**.
 | `quiz_access_code_changed`       | A late-access code was generated, rotated, or removed.               |
 | `quiz_attempt_started`           | A student started a quiz attempt.                                    |
 | `quiz_attempt_started_late`      | A student started **after the close** using an access code.          |
+| `quiz_attempt_seb_blocked`       | A student tried to start a quiz that requires Safe Exam Browser from another browser, and was refused. The details show the reason. Only blocked starts are logged, not every request. |
 | `quiz_attempt_submitted`         | A student submitted their attempt.                                   |
 | `quiz_attempt_autosubmitted`     | An attempt was auto-submitted (timer expiry or a hard close).        |
 | `quiz_attempts_reset`            | An admin deleted a student's — or every student's — attempts for a quiz. |
 | `quiz_attempt_deleted`           | An admin deleted one quiz attempt.                                   |
 | `quiz_response_graded` / `quiz_response_grade_reopened` | A grader saved or reopened a manual grade.    |
 | `quiz_generated_set_approved` / `_unapproved` / `_regenerated`, `quiz_generated_sets_published` | Staff actions on per-student AI-generated question sets. |
+
+### AI agent events
+
+These appear when someone manages the course through an AI agent connected over MCP (Claude Code, Claude Desktop). The **Student** column shows the instructor whose connection made the change. Reads are not logged.
+
+| Event type              | When it fires                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------- |
+| `agent_write`           | The agent made a change in the course. The details name the tool it used and the settings it passed. |
+| `agent_write_denied`    | The agent tried to make a change and was refused, for example because its key does not allow writes. The details include the reason code. Repeated denials can mean a key leaked or the agent is probing. |
+| `agent_action_approved` | You approved a destructive agent action (a delete, an attempt reset or a mass email), either in the confirmation dialog in your AI client or in Course Settings under **Pending agent actions**. |
+| `agent_action_denied`   | You declined one of those actions.                                            |
+
+A change made by the agent can also produce its normal event, such as `quiz_updated`, next to the `agent_write` row.
+
+> [!NOTE]
+> The **Event type** filter lists only the most common events. Events that are not in the filter list, such as `agent_write` and `quiz_attempt_seb_blocked`, still appear in the table. They show their identifier in the **Event Type** column.
 
 > [!NOTE]
 > Sensitive admin actions (impersonation, capability changes, key edits) are recorded as **audit** events in the system log, not in the course Activity Log. Contact your organization admin or codePost staff to access those.
@@ -75,6 +92,8 @@ Click **Export CSV** in the top-right to download the currently-filtered view as
 - An assignment looks unusually high-traffic on the autograder — filter to `autograder_triggered` for that assignment.
 - A regrade request seems to have vanished — filter to `regrade_deleted` for the student.
 - Suspicious feedback-view patterns (e.g., many `feedback_view` events on other students) — surface via the per-student filter.
+- A student says they could not open a quiz — look for `quiz_attempt_seb_blocked` on that quiz and read the reason in the details.
+- You want to know what an AI agent changed — filter by the instructor and look for `agent_write` rows.
 - A dispute about quiz timing or access — check `quiz_attempt_started` / `quiz_attempt_started_late` / `quiz_attempt_autosubmitted` timestamps for the student, and `quiz_access_code_changed` for when codes were rotated.
 
 ## Related docs

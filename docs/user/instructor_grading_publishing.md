@@ -3,7 +3,7 @@ key: instructor-grading-publishing
 path: instructor-grading-publishing
 title: Grading, Release & Exports
 category: Instructor Workflows
-order: 10
+order: 11
 ---
 
 # Grading, Release & Exports
@@ -55,14 +55,16 @@ Speed up your grading with these hotkeys:
 - **Grading**:
   - `Enter`: Activate comment on highlighted line
   - `Shift + Enter`: Save comment
-  - `Cmd/Ctrl + Enter`: Save and move to next
+  - `Esc`: Deactivate comment
+
+Press `Cmd/Ctrl + /` in the console for the full list, or see the [Grader Guide](/docs/grader).
 
 ## Releasing feedback
 
-Students do not see grades, comments, or the rubric until you open the **Feedback**
-badge on the assignment row (next to Status) and pick a mode:
+Students do not see grades, comments, or the rubric until you open the **Stage** badge on
+the assignment row and pick a mode in its **Feedback** column:
 
-![The feedback picker](/assets/docs/instructor_feedback_picker.png)
+![The stage picker, with the feedback modes on the right](/assets/docs/instructor_status_picker.png)
 
 | Feedback | What students see |
 | --- | --- |
@@ -73,7 +75,7 @@ badge on the assignment row (next to Status) and pick a mode:
 
 Two extras:
 
-- **Hide grades** (the `#` button on the row, or Settings > Publishing) masks numeric
+- **Hide grades** (the checkbox under Feedback in the Stage picker, or Settings > Publishing) masks numeric
   grades in any revealing mode — students see comments and the rubric but no number.
 - **Release at** (Settings > Publishing) schedules an automatic move to Released —
   "grades out Friday 5pm" without being at a keyboard.
@@ -88,11 +90,10 @@ Two extras:
 
 ## Export workflow
 
-To export grades:
+- **One assignment or all of them, as a CSV of emails and grades:** click **Download grades** above the assignments table, or choose **Download grades** from the **Analyze grades & stats** menu on an assignment's row.
+- **Every student across every assignment:** open **Gradebook** in the sidebar and export from there.
 
-1. Open assignment or course grade export action.
-2. Download CSV.
-3. Validate student identifiers and totals before external upload.
+Check student identifiers and totals before you upload the file anywhere else. See [Gradebook & Grade Export](/docs/instructor-gradebook) for the columns and options.
 
 ## Operational playbook
 

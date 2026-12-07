@@ -3,7 +3,7 @@ key: instructor-environment-testing
 path: instructor-environment-testing
 title: Environment & Testing Ops
 category: Instructor Workflows
-order: 11
+order: 10
 ---
 
 # Environment & Testing Ops
@@ -18,6 +18,10 @@ It is execution infrastructure, not scoring policy by itself.
 
 - Use it to evaluate runtime behavior.
 - Pair it with rubric + script-based tests for consistent grading.
+
+### Supported languages
+
+Python 3, R, and Java are fully supported. C/C++, JavaScript (Node.js), Ruby, and PHP run, but some features may not work as expected. If a language you need does not work, write to [codepost@cs.rutgers.edu](mailto:codepost@cs.rutgers.edu).
 
 ## Environment setup checklist
 
@@ -36,7 +40,7 @@ When using **Auto-Detect**, codePost looks for standard configuration files to i
 - **Java**: `pom.xml` (Maven) or `build.gradle` (Gradle)
 
 > [!TIP]
-> Include these files in your **Starter Code** or upload them as **Instructor Resources** in the Environment settings to ensure they are present during the build.
+> Add these files to the assignment under **Settings > Resources > Files** so they are present during the build.
 
 ### Packages in an Auto-Detect environment (Python and R)
 
@@ -152,7 +156,7 @@ When the built-in language base images don't fit your assignment (specific compi
 ### Where to configure it
 
 1. Open **Assignments > Environment & Tests**.
-2. In the environment settings, set **Auto-detect** off and pick a **Build Type** (`default`, `alpine`, `ubuntu`, or `windows`).
+2. On the Environment tab, set **Strategy** to **Custom Dockerfile** and pick a base: **Ubuntu 24.04 (apt-get)** or **Alpine Linux 3.24 (apk)**.
 3. Expand the **Dockerfile** section.
 4. Add Dockerfile commands that will be **appended** to the codePost base image (e.g. `RUN apt-get install -y libgsl-dev`).
 5. Save — codePost will rebuild the image. Watch the **Build status** and **Build logs** for failures.
@@ -170,7 +174,7 @@ When the built-in language base images don't fit your assignment (specific compi
 
 ### Image versioning & rollback
 
-codePost keeps a history of every image build. If a new build of the environment breaks runs, you can roll back to a previous version from the **Image History** panel without losing your Dockerfile.
+codePost keeps the three most recent image versions and the one in use. If a new build breaks runs, roll back from **History** on the Environment page without losing your Dockerfile. See [Version history and rollback](#version-history-and-rollback).
 
 > [!TIP]
 > Test changes against a representative student submission **before** the assignment opens for student-triggered runs. Convergence tracking will eventually flag a broken build, but you'll save students confusion by catching it early.
@@ -207,7 +211,7 @@ For exact parser-compatible syntax, use [Testing Guide](/docs/testing-guide).
 ### Timeouts and Memory Limits
 
 - **Timeout**: Default is 30s. If your tests are heavy, increase the timeout in the Test Script (`timeout=60`) or optimize the student code.
-- **OOM (Out of Memory)**: If a container dies unexpectedly, it may have exceeded the memory limit (default 512MB). Check for infinite loops or massive data structures in the student solution.
+- **OOM (Out of Memory)**: If a container dies unexpectedly, it may have exceeded the memory limit (1 GB, or 3 GB when network access is on). Check for infinite loops or massive data structures in the student solution.
 
 ## Related docs
 

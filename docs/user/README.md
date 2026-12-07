@@ -21,7 +21,7 @@ Grade code, PDFs, and Jupyter Notebooks in one unified workflow — with structu
 | ✏️ **Grader**             | [Grader Guide](/docs/grader)                   |
 | 🎓 **Student**            | [Student Guide](/docs/student)                 |
 | 🏛️ **Organization Admin** | [Organization Admin Guide](/docs/organization) |
-| 🆕 **New to codePost**    | [Quick Start](/docs/getting-started)           |
+| 🆕 **New instructor**     | [Instructor Quickstart](/docs/instructor-quickstart) |
 
 ---
 
@@ -29,12 +29,15 @@ Grade code, PDFs, and Jupyter Notebooks in one unified workflow — with structu
 
 If you're setting up a course, follow this path in order:
 
-1. [Instructor Overview](/docs/instructor) — what codePost does and how it fits your course
-2. [Course Setup & Roster](/docs/instructor-course-setup) — create your course, add students and graders
-3. [Managing Sections](/docs/instructor-sections) — organize students into sections and assign graders
-4. [Assignment Workflow](/docs/instructor-assignment-workflow) — create assignments, collect submissions, manage deadlines
-5. [Environment & Testing Ops](/docs/instructor-environment-testing) — configure autograder environments and test scripts
-6. [Grading, Release & Exports](/docs/instructor-grading-publishing) — distribute work, publish grades, export results
+1. [Instructor Quickstart](/docs/instructor-quickstart) — one assignment from an empty course to released feedback, in about 30 minutes
+2. [Instructor Overview](/docs/instructor) — what codePost does and how it fits your course
+3. [Course Setup & Roster](/docs/instructor-course-setup) — create your course, add students and graders
+4. [Managing Sections](/docs/instructor-sections) — organize students into sections and give each a leader
+5. [Assignment Workflow](/docs/instructor-assignment-workflow) — create assignments, collect submissions, manage deadlines
+6. [Environment & Testing Ops](/docs/instructor-environment-testing) — configure autograder environments and test scripts
+7. [Grading, Release & Exports](/docs/instructor-grading-publishing) — grade, release feedback, export results
+8. [Gradebook & Grade Export](/docs/instructor-gradebook) — every student's grades across assignments and quizzes
+9. [Late Work & Due Dates](/docs/instructor-late-policy) — grace period, late days, extensions
 
 ---
 
@@ -50,11 +53,11 @@ Run student code automatically against your test suite in a sandboxed environmen
 
 ### AI-assisted grading
 
-Graders can draft a comment and use AI to refine its tone and clarity. Instructors can generate test scripts from assignment specs. Powered by your choice of OpenAI, Gemini, Ollama, or a custom provider. See the [AI Guide](/docs/ai-guide).
+Graders can draft a comment and use AI to refine its tone and clarity. Instructors can generate test scripts from assignment specs. Powered by your choice of OpenAI, Gemini, Ollama, Portkey, or a custom provider. See the [AI Guide](/docs/ai-guide).
 
 ### Anonymous grading
 
-Hide student identities from graders to reduce bias. Graders see anonymous IDs; admins retain full visibility. See [Features Guide](/docs/features).
+Hide student identities from graders to reduce bias. Course admins, supergraders, and section leaders keep full visibility. See [Anonymous grading](/docs/instructor-assignment-workflow#anonymous-grading).
 
 ### Programmatic access
 
@@ -67,7 +70,6 @@ Upload submissions, download grades, and automate workflows via the [Python SDK]
 - [Uploading Submissions](/docs/submission-upload)
 - [Programmatic Comments & SDK](/docs/programmatic-comments)
 - [Testing Guide](/docs/testing-guide)
-- [Features Guide](/docs/features)
 - [Course Activity Log](/docs/activity-log)
 - [Webhooks](/docs/webhooks)
 - [FAQ](/docs/faq)

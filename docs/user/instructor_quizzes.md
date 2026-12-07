@@ -3,7 +3,7 @@ key: instructor-quizzes
 path: instructor-quizzes
 title: Quizzes
 category: Instructor Workflows
-order: 12
+order: 14
 ---
 
 # Quizzes

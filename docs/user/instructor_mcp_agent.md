@@ -3,7 +3,7 @@ key: instructor-mcp-agent
 path: instructor-mcp-agent
 title: AI Agents (MCP)
 category: Instructor Workflows
-order: 13
+order: 16
 ---
 
 # Managing your course with an AI agent
@@ -97,3 +97,6 @@ gain or lose, and it must call again explicitly to apply.
   the key like you would treat your own login.
 - Agent traffic is rate-limited per course, so a runaway agent cannot affect the rest of
   codePost.
+
+For the full list of tools, the scope rules, and troubleshooting, see the
+[MCP Agent Reference](/docs/mcp-agents).

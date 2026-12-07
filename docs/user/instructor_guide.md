@@ -8,16 +8,21 @@ order: 6
 
 # Instructor Overview
 
-This page is the instructor home base for codePost docs. If you are setting up a course for the first time, start here and then follow the workflow pages below.
+This page is the instructor home base for codePost docs. If you are setting up a course for the first time, do the [Instructor Quickstart](/docs/instructor-quickstart) first: it takes one assignment from an empty course to released feedback. The pages below go into each step in depth.
 
 ## Start here (recommended order)
 
-1. [Course Setup & Roster](/docs/instructor-course-setup)
-2. [Managing Sections](/docs/instructor-sections)
-3. [Assignment Workflow](/docs/instructor-assignment-workflow)
-4. [Environment & Testing Ops](/docs/instructor-environment-testing)
-5. [Grading, Release & Exports](/docs/instructor-grading-publishing)
-6. [Quizzes](/docs/instructor-quizzes)
+1. [Instructor Quickstart](/docs/instructor-quickstart)
+2. [Course Setup & Roster](/docs/instructor-course-setup)
+3. [Managing Sections](/docs/instructor-sections)
+4. [Assignment Workflow](/docs/instructor-assignment-workflow)
+5. [Environment & Testing Ops](/docs/instructor-environment-testing)
+6. [Grading, Release & Exports](/docs/instructor-grading-publishing)
+7. [Gradebook & Grade Export](/docs/instructor-gradebook)
+8. [Late Work & Due Dates](/docs/instructor-late-policy)
+9. [Quizzes](/docs/instructor-quizzes)
+10. [Course Files](/docs/instructor-course-files)
+11. [AI Agents (MCP)](/docs/instructor-mcp-agent)
 
 ## What each page covers
 
@@ -51,6 +56,20 @@ This page is the instructor home base for codePost docs. If you are setting up a
 - Grading operations in Code Console
 - Finalization and publish controls
 - Exporting grades and operational checks
+
+### Gradebook & Grade Export
+
+- Every student's grades across assignments and quizzes in one table
+- CSV exports and what each column means
+
+### Late Work & Due Dates
+
+- Grace period, late days, and late day credits
+- Per-student and per-section extensions
+
+### Course Files
+
+- Share a syllabus or reference material with the class
 
 ### Quizzes
 

@@ -3,7 +3,7 @@ key: faq
 path: faq
 title: FAQ
 category: Getting Started
-order: 3
+order: 4
 ---
 
 # Frequently Asked Questions
@@ -64,7 +64,7 @@ A **Supergrader** is a special type of grader with elevated permissions:
 - Useful for TAs who need to help across multiple sections
 - Can create pinned comments for other graders to use
 
-To make a grader a supergrader, go to **Roster > Graders** and toggle the "Supergrader" option.
+To make a grader a supergrader, go to **Roster > Graders** and click **Promote** on their row. **Demote** reverses it.
 
 > [!NOTE]
 > Supergraders cannot modify course settings or assignments. Only Admins have those permissions.

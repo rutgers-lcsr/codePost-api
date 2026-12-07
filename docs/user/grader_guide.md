@@ -19,8 +19,11 @@ This guide helps graders and TAs work efficiently in codePost while staying alig
 
 ## Core grading workflow
 
-1. Open **Submissions** and filter to your queue.
-2. Open a submission in **Code Console**.
+1. Open **Claimed by Me** and pick the assignment. The table shows, per assignment, how many of your claims are
+   unfinalized, how many you finalized, and how many submissions wait in the queue.
+2. Press **Grade next** to claim one submission from the queue and open it in the **Code Console**, or **Claim**
+   several at once (set the number next to it) and open them from your list, where each student name is a link.
+   **Unfinalized** above the list shows what is left.
 3. Review files and add inline comments.
 4. Apply rubric items for consistent scoring.
 5. Review test/output panels as needed.
@@ -100,20 +103,75 @@ You can edit a student's submission file directly in the Code Console — for ex
 - If a file is too large, it may take moments to render.
 - If it persists, check the browser console for errors and report to **Contact Us**.
 
+## Console tools
+
+### Pinned comments
+
+Pinned comments are comments you reuse. Pin one from the console and apply it later with a click.
+
+1. Open a comment on a line and type your text.
+2. Click the pin icon (**Pin comment**) in the comment's footer.
+3. Open **Pinned Comments** in the sidebar with `Cmd/Ctrl + Shift + H`, or click its tab.
+4. Click a card to apply it to the current file, or to the comment you have open.
+
+Cards under **GLOBAL COMMENTS** are shared with the course's graders. Your own cards are listed separately. On your own cards, use the icons to edit the text and points or to delete (you confirm first). Super graders can also switch a card between personal and global. The list shows global comments plus the pinned comments for the file you are viewing.
+
+### Submission Info
+
+Open **Submission Info** with `Cmd/Ctrl + Shift + E`. It shows when the student uploaded and the due date, with a **LATE** tag if the submission is past due. It also shows the students on the submission and the grader. Course admins can assign or change the grader there. If the student sent a question or regrade request, it appears here too (see _Handling regrade requests_ below).
+
+### Grade breakdown
+
+The **Grade: x / y** button in the header shows the current score. Click it, or press `Cmd/Ctrl + Shift + B`, to open **Grade breakdown**. The table lists each rubric category and its points, plus tests and generic comments, so you can see where the total comes from.
+
+### Search the rubric
+
+Open **Rubric** with `Cmd/Ctrl + Shift + G`. Press `Cmd/Ctrl + O` to jump to the **Search Rubric** box and filter rubric items as you type. Type `category:` in the box, or click the **category:** tag, to search by category.
+
+### Claim another submission
+
+Open the menu icon in the header and choose **Claim another submission**, or press `Cmd/Ctrl + Shift + U`. The console opens the next submission from the queue. If the queue is empty, a message tells you so.
+
+### Run a file
+
+Select a file and click **Run** in the toolbar above the code. The button is disabled for file types that cannot be run, and its tooltip says so. When the run finishes, a **Success** tag shows how long it took. Click the document icon (**View Execution Logs**) to see the full output.
+
+A result that someone already ran for this file can come back marked **Cached**. If you are allowed to run code, the **Force Run (Ignore Cache)** button next to **Run** runs it fresh.
+
+### Cursor mode
+
+Cursor mode lets you move through code and comments from the keyboard without the mouse. Press `Cmd/Ctrl + Shift + Y` to turn it on or off.
+
+- `Cmd/Ctrl + E` moves the cursor to the comments on the file.
+- `Up` and `Down` move between comments.
+- `Enter` highlights the line or activates the selected comment.
+- `Cmd/Ctrl + Y` switches between the comment text and its rubric items.
+
 ## Keyboard Shortcuts
 
-Efficient graders use hotkeys. Press `Cmd/Ctrl + /` to see the full list in the console.
+Press `Cmd/Ctrl + /` to see the full list in the console. On Mac, `Cmd` is the command key. On Windows and Linux, use `Ctrl`.
 
-- **General**:
-  - `Alt + Shift + R` : Report an issue to the codePost team
-
-- **Navigation**:
-  - `Alt + [` / `]` : Next/Previous File
-  - `Cmd/Ctrl + Shift + f` : Toggle File Browser
-- **Grading**:
-  - `Enter` : Start comment on selected line
-  - `Cmd/Ctrl + Enter` : Save comment and jump to next
-  - `Cmd/Ctrl + Shift + g` : Toggle Rubric
+| Action | Keys |
+| --- | --- |
+| Show the shortcuts list | `Cmd/Ctrl + /` |
+| Report an issue | `Alt + Shift + R` |
+| Show or hide the sidebar | `Cmd/Ctrl + B` |
+| Toggle Submission Info | `Cmd/Ctrl + Shift + E` |
+| Toggle Tests | `Cmd/Ctrl + Shift + D` |
+| Toggle Files | `Cmd/Ctrl + Shift + F` |
+| Toggle Rubric | `Cmd/Ctrl + Shift + G` |
+| Toggle Pinned Comments | `Cmd/Ctrl + Shift + H` |
+| Next / previous file | `Alt + ]` / `Alt + [` |
+| Claim another submission | `Cmd/Ctrl + Shift + U` |
+| Search the rubric | `Cmd/Ctrl + O` |
+| Toggle cursor mode | `Cmd/Ctrl + Shift + Y` |
+| Start or activate a comment (cursor mode) | `Enter` |
+| Save the comment and close it | `Shift + Enter` |
+| Raise or lower the comment's points | `Cmd/Ctrl + ]` / `Cmd/Ctrl + [` |
+| Delete the comment (press again to confirm) | `Cmd/Ctrl + D` |
+| Close the comment | `Esc` |
+| Toggle dark mode (reloads the page) | `Cmd/Ctrl + I` |
+| Select a region in a PDF | `Alt` + drag |
 
 Use outputs and tests to inform feedback, not replace manual reasoning:
 
@@ -183,8 +241,8 @@ the student submits, so you only ever see the responses that genuinely need a hu
 
 > [!IMPORTANT]
 > Graders can grade quizzes by default — if a **Quiz Grading** item appears in your grader
-> navigation, you have access. Some courses restrict it: the instructor turns off *Graders Can
-> Grade Quizzes* and grants the **Quiz Grader** role per grader in Roster → Graders. If you don't
+> navigation, you have access. Some courses restrict it: the instructor turns off _Graders Can
+> Grade Quizzes_ and grants the **Quiz Grader** role per grader in Roster → Graders. If you don't
 > see the nav item, ask your instructor for that role.
 
 To grade:
@@ -235,7 +293,7 @@ When the course instructor has enabled AI features, you have three AI tools avai
 
 ### AI comment generation (Generate button)
 
-Every comment text area has a **Generate** button (robot icon, or press `Ctrl+G`).
+Every comment text area has a **Generate** button (robot icon).
 
 1. Select one or more code lines and open a comment.
 2. Optionally link a rubric item — the AI uses it as context.
