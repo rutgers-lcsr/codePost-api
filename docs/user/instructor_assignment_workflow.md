@@ -77,11 +77,8 @@ From **Assignments > All assignments**, click **Add assignment**. The **Create a
 3. Answer **Do you want students to be able to submit directly to codePost?** Choose **No** if you will upload the submissions yourself.
 4. If you chose **Yes**, set a due date, then answer **Do you want students to be able to submit right away?**
    - **No** creates the assignment as a **Draft**. Students cannot see it.
-   - **Yes** creates it in **Preview**. Students can see it and read the hand-out files.
+   - **Yes** creates it as **Published**. Students can see it and submit immediately, so choose this only if the assignment needs no files, tests, or rubric first.
 5. Click **Create**.
-
-> [!WARNING]
-> Answering **Yes** to "submit right away" does not open submissions. Students can submit only when the **Stage** is **Published**. Set the Stage from the badge on the assignment's row when you are ready.
 
 ### Clone existing assignment
 

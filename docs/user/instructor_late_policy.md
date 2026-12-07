@@ -91,15 +91,15 @@ The change saves when you click away from the two controls. Choose **Off** to tu
 
 ### What the number really means
 
-> [!WARNING]
-> The setting reads "Maximum late day credits a student can use per assignment." That is wrong. The number is each student's budget for the whole course, shared across every assignment. A student with 3 credits has 3 credits for the term, not 3 per assignment.
+> [!NOTE]
+> The number is each student's budget for the whole course, shared across every assignment. A student with 3 credits has 3 credits for the term, not 3 per assignment.
 
 How credits work:
 
 - Every student starts the term with the number you enter.
 - When a student submits late, credits are spent automatically. The student is not asked.
 - Each credit removes one late day from that submission.
-- No single assignment can use more than 2 credits. This limit is fixed and does not show in the settings.
+- No single assignment can use more than 2 credits. This limit is fixed.
 - A submission never uses more credits than it has late days.
 - Credits are spent only on assignments that have late deductions. If the deductions list is empty, or every entry is 0, nothing is spent.
 - Credits already spent on other assignments reduce what is left. The count of credits left appears to the student as **Late Day Credits** on their course page.

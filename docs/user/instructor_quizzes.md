@@ -34,9 +34,10 @@ A quiz can receive questions three ways: **fixed questions** you pick from a ban
 AI-generated sections** (a fresh set generated for each student from their own submission).
 
 > [!IMPORTANT]
-> **You are always the author.** Even when AI drafts a question, nothing becomes a real quiz
-> question until you accept or publish it — and **students never see any signal that a question was
-> AI-assisted.** Questions always read as instructor-authored.
+> **You are the author of every question.** AI can draft a question, but nothing reaches a student
+> until you accept or publish it, and you can edit any draft first. codePost does not label
+> questions by how they were drafted, so if your course or institution asks you to disclose AI use,
+> tell students yourself, for example in the syllabus.
 
 ## Open the Quizzes hub
 

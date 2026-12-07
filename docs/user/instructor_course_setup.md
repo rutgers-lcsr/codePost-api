@@ -44,7 +44,7 @@ The cloning choice appears in the dialog only when you already have at least one
 3. Pick the source from **Course to clone**. Each option reads `name | period`.
 4. Click **Create**.
 
-You must be an admin or grader of the course you clone from. If you are not, codePost creates the new course empty and does not tell you why.
+You must be an admin or grader of the course you clone from. If you are not, codePost refuses and no course is created.
 
 | Copied | Not copied |
 | ------ | ---------- |

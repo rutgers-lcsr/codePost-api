@@ -10,7 +10,7 @@ order: 20
 
 Stay up to date with new features, improvements, and fixes in codePost.
 
-> **Versions**: 0.1.0 → 3.0.0 → 3.1.0 → 3.1.1 → 3.2.0 → 3.3.0 → 3.4.0 → 4.0.0 → 4.1.0 → 4.2.0 → 4.3.0 (current)
+> **Versions**: 0.1.0 → 3.0.0 → 3.1.0 → 3.1.1 → 3.2.0 → 3.3.0 → 3.4.0 → 4.0.0 → 4.1.0 → 4.2.0 → 4.3.0 → 4.4.0 (current)
 
 ---
 
@@ -32,7 +32,126 @@ Stay up to date with new features, improvements, and fixes in codePost.
 
 ---
 
-## Unreleased — Admin, Staff & Grader console refinements
+## Unreleased — New Homepage & Instructor Quickstart
+
+### New: a homepage that describes codePost today
+
+The signed-out homepage now shows what codePost does: autograding, code review and rubrics,
+quizzes, and AI-assisted learning, each with a picture of the real app. **Sign in** is the main
+action and **Request a course** the second. It also lists the latest releases and explains how
+another school can host codePost itself. The Scholarship and About pages are gone.
+
+### New: Instructor Quickstart and three missing docs pages
+
+- [Instructor Quickstart](/docs/instructor-quickstart) takes one assignment from an empty course to
+  exported grades in ten steps.
+- New pages: [Gradebook & Grade Export](/docs/instructor-gradebook),
+  [Late Work & Due Dates](/docs/instructor-late-policy) and [Course Files](/docs/instructor-course-files).
+- [Course Setup & Roster](/docs/instructor-course-setup) is rewritten, the two agent pages are now a
+  guide and a reference, and every screenshot is retaken from the current app.
+
+### Fixed
+
+- **Cloning a course** no longer makes two copies of every assignment. Cloning from a course you are
+  not on the staff of is refused with a reason instead of quietly creating an empty course.
+- **Add assignment**: answering **Yes** to "submit right away" now creates the assignment as
+  **Published**, so students really can submit. It used to create it in Preview.
+- **Late Day Credits** in Course Settings now says what the number is: each student's budget for the
+  whole course, with at most 2 on any one assignment.
+- The **Archive this course?** dialog no longer says you can unarchive from the page.
+- Grading page: `Cmd/Ctrl + Shift + B` only opens **Grade breakdown** (it also toggled a hidden
+  setting), and two shortcuts that did nothing are removed from the shortcut list and a tooltip.
+
+---
+
+## v4.4.0 — Environment Packages, Agent Approvals & Redesigned Consoles
+
+> **Highlight**: The Environment page now shows the exact packages your autograder image was built
+> with and lets you pin, exclude and roll them back. An AI agent can no longer delete or reset
+> anything without a person approving it. The staff, admin and grader consoles were reworked around
+> what is waiting for you. See [Environment & Testing Ops](/docs/instructor-environment-testing),
+> [AI Agents (MCP)](/docs/instructor-mcp-agent) and the [Grader Guide](/docs/grader).
+
+### New: package lists for Python and R environments
+
+An auto-detect environment used to list packages it had not actually installed. The Environment
+page now leads with the build status and the packages in the image.
+
+- Packages come from your own files and test scripts. If three different submissions need a package
+  the image lacks, codePost adds it and rebuilds by itself.
+- You can **pin** a package or version and **exclude** one you do not want.
+- **Build history** lists every build, and **Roll back** returns to an earlier one.
+- Each build state shows one next step, and an assignment with no environment says so instead of
+  showing an empty editor.
+- Saving an auto-detect environment no longer resets it.
+- Custom images build on Ubuntu 24.04 and Alpine 3.24.
+
+### New: a person approves anything an agent cannot undo
+
+- Deletes, quiz attempt resets and mass email from an AI agent now wait for a human. In Claude Code
+  and Claude Desktop you get an approval dialog; in other clients the request appears under
+  **Course Settings > Pending Agent Actions** with **Approve** and **Deny**. An agent cannot approve
+  its own request, and approvals expire after 10 minutes.
+- **Student privacy**: agents see each student as a stable alias such as `student-3f9a1c2d40`, never
+  an email or NetID. Look an alias up under **Course Settings > Student Aliases**.
+- **Sign in from Claude Desktop or claude.ai**: add codePost as a connector and sign in through your
+  browser, single sign-on included. No key to copy.
+- You can change a course API key's **scope** after creating it.
+- Agents can search these docs, so they answer "how do I…" questions from the current pages.
+
+### Improved: quizzes
+
+- **Fallback prompt**: a section that builds questions from a student's submission can carry a second
+  prompt for students who never submitted, so they get a quiz too. Without one, those students see
+  "Requires an assignment submission".
+- An attached quiz can **open on a fixed date**, and admins can **reset or delete** a student's attempt.
+- Prompts can include **images**, and you can preview images and PDFs in the assignment's files.
+- Staff can **override an auto-graded answer**.
+- Item analysis groups generated questions by student and renders them as Markdown.
+- Question sets being generated refresh on their own.
+
+### Improved: grading and rosters
+
+- Graders can **add and edit rubric comments that have not been applied yet** when
+  **Allow Graders to Edit Rubric** is on in Course Settings.
+- **Organization staff** can open and manage the roster of any course in their organization from
+  **Organization > Courses**.
+- **Bulk edit** on submissions can release feedback.
+- A person with no course yet sees "You are not enrolled in a course yet" instead of an empty page.
+
+### Improved: uploads and error messages
+
+- Upload limits are the same everywhere and each drop zone checks them before sending: 10 MB per
+  file, 30 MB per submission, 25 MB per course file and 1 GB per dataset.
+- A file that is too large gets a message that says so, instead of a generic failure.
+- Errors across the app say what went wrong. An AI provider failure is reported as the provider's
+  failure, not as a codePost crash.
+- The datasets panel takes several files at once, and the environment shell lets you choose which
+  datasets to mount.
+
+### Improved: speed and reliability
+
+- The first page loads about a third less code, and the grading page starts faster.
+- When codePost is restarting or the database is unreachable, the app says so and retries by itself
+  instead of showing a network error.
+- An autograder run interrupted by a worker restart is queued again instead of lost, and a build or
+  quiz code run that hangs is marked failed.
+- Python notebooks with IPython magics (`%matplotlib inline`, `!pip install`, `%%time`) grade
+  correctly. A magic used to fail its cell and every cell after it. Java and C++ notebooks handle
+  their kernels' magics too.
+- Sandboxes have enough memory to install large packages.
+- Signing in or out in one browser tab carries over to your other tabs.
+
+### Security
+
+- Autograder results are signed per run, so a submission cannot forge its own test results, and a
+  student can no longer override files that are not part of their submission.
+- Single sign-on logins are tied to the browser that started them.
+- A grader removed from a course loses access to the submissions they had claimed.
+- Graders can no longer look up student identities on an anonymous assignment.
+- Closed two ways an account token could be exposed, and share links now expire.
+- Text, button and border contrast meets WCAG AA across the app.
+
 
 ### Changed: the staff console has five destinations
 
@@ -522,7 +641,7 @@ Add an **AI-generated section** to a quiz and each student gets a fresh set of q
 in **their own submission** — a post-submission "understanding check." Prompt templates, file and
 dataset variables, and starter presets (retasking, manual evaluation, explain-your-code) are built
 in. You review, edit, and **approve every set before the student sees it** (or opt into
-auto-publish) — and students never see any signal that a question was AI-assisted. AI-suggested
+auto-publish), so you stay the author of every question. AI-suggested
 questions for banks and cross-semester question refresh round out the AI tooling.
 
 ### New: Canvas Import
