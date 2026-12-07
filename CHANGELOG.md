@@ -12,9 +12,72 @@ The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 
 ---
 
-## [Unreleased] — Outage robustness
+## [Unreleased]
 
-### Added
+### Fixed
+
+- `POST /courses/` with `cloneFrom` now answers 400 when the source course does not exist or
+  the caller is not on its staff. It used to log a warning and return an empty course, which
+  read as a clone that had worked.
+
+## [4.4.0] — Environment Packages, Agent Approvals & Outage Robustness
+
+### Added — package lists for auto-detect environments
+
+- **`Environment.requirements` is derived** for Python and R from four lists:
+  `detected_requirements` (Autodetector, instructor files and test scripts only),
+  `learned_packages` (Converger, once three distinct submissions need a package),
+  `pinned_packages` and `excluded_packages` (instructor). `built_requirements` records what
+  the image was actually built from. Logic lives in
+  `autograder/services/environment_packages.py`; never write `requirements` directly.
+- **`POST /autograder/environments/{id}/packages/`** pins and excludes packages. Learned
+  packages rebuild the image automatically, at most once per 10 minutes per environment.
+- Real build history with a sticky rollback, and
+  `manage.py rebuild_autodetect_environments [--dry-run] [--env N]` for the one-time rebuild.
+- Uploaded dependency manifests are the base of detected requirements; detection handles
+  notebook kernels and the JDK standard library; the PyPI lookup is out of the request path.
+- Custom-build base images moved to supported Ubuntu and Alpine releases.
+
+### Added — Tier-3 confirmations, OAuth and student privacy for agents
+
+- **`PendingAgentAction`**: unrecoverable agent operations (deletes, attempt resets, mass
+  email) need a human decision. Clients that declare the `elicitation` capability get an
+  approve/decline dialog over SSE; others get a row with Approve/Deny in Course Settings.
+  Approvals are single-use, expire in 10 minutes, die when the plan hash changes, and
+  course-scoped credentials cannot approve. Course admins can approve and deny.
+- **OAuth 2.1 authorization server** (django-oauth-toolkit) so Claude Desktop and claude.ai
+  connectors reach `/mcp` natively: RFC 8414/9728 metadata, PKCE S256 only, resource-bound
+  tokens, audit logging.
+- **Pseudonymization**: every `tools/call` payload replaces each roster student's email,
+  NetID and username with a stable per-course alias. `GET /courses/{id}/agentAliases/`
+  resolves aliases for signed-in admins only. Agent audit rows carry aliases, not emails.
+- **`codepost_search_docs`** searches the user docs synced into `docs/user/`.
+- A course API key's scope can be changed after creation.
+- Tool argument types and nested shapes are validated at the MCP boundary; malformed
+  JSON-RPC params answer `-32602` instead of an HTTP 500.
+
+### Added — quizzes
+
+- **`QuizGeneratedSection.fallbackPrompt`** for students with no submission, the
+  `usedFallback` marker, and the `submission_required` availability reason.
+- Fixed-date open trigger for attached quizzes; per-student and per-attempt reset and delete.
+- Image attachments in AI prompts; structured output with error feedback and retry, and
+  lenient JSON parsing of model output.
+- Staff can override an auto-graded answer.
+
+### Added — other
+
+- **`GET /system/uploadLimits/`**; every size limit now lives in `core/constants.py`, and a
+  body that is too large is a JSON 413 from both nginx and Django.
+- **`courses/{id}/assignments/`** bulk action mirroring the per-id permissions.
+- `edit_unapplied_rubric_comments` capability and `RubricComment.isApplied`.
+- Org staff can manage the rosters of their organization's courses.
+- The users list filters by role and idleness; `/users/<id>/` resolves by id as well as email.
+- Diagnostics commands: `doctor`, `diagnose`, `ai_failures`, `quiz_attempts_in_progress`.
+- Dataset uploads are validated by content, and shell sessions take a `datasetIds` selection.
+- Projected AI cost and organization-specific token rates.
+
+### Added — outage robustness
 
 - **`manage.py wait_for_db`**: bounded wait (default 300 s, exponential backoff) for the
   database. `init.sh` runs it before `migrate`, and the worker / AI worker / beat commands run
@@ -55,6 +118,30 @@ The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0
   it the container crash-looped at import under `DEBUG=true` (pre-existing, surfaced by `--wait`).
 - Webhook delivery has connect/read timeouts (5 s / 30 s) and hard task time limits; SSO
   userinfo lookups have a 10 s timeout.
+- **Every error body carries a string `detail`.** `core/exceptions.py` maps model
+  `ValidationError` to 400, `IntegrityError` to 409 and `DoesNotExist` to 404;
+  `ErrorBodyShapeMiddleware` adds `detail` to legacy bodies. An AI provider failure is a
+  400 or 502 and never echoes provider text; no endpoint returns raw exception text.
+- Django 6.1, DRF 3.18, redis-py 8.1, openai 3.5, google-genai 2.20, drf-spectacular 0.30;
+  `EMAIL_*` settings became `MAILERS`; pytz replaced by zoneinfo.
+- Saving an auto-detect environment no longer resets it.
+- Celery beat starts on worker deploys.
+
+### Security
+
+- Autograder result markers are authenticated with a per-run nonce, and student-uploaded
+  `_test_<Category>.txt` files are no longer trusted as results.
+- Student file overrides are restricted to the submission's own files; test auto-sync runs
+  only for course-admin runs on instructor-owned submissions.
+- CAS logins are bound to the browser that started them; the SSO callback applies
+  `initiate_sso`'s organization gates.
+- Token exposure closed in `users/user`, `api_token` and share links.
+- The shell websocket authenticates like the HTTP stack; `GET /autograder/tasks/<id>/` is
+  restricted to the dispatching user, course staff and superusers.
+- Removed graders lose staff access to their assigned submissions; graders cannot look up
+  student identity on anonymous assignments; `isApplied` is shown only to staff.
+- Verify-token endpoints no longer leak emails and are throttled.
+- Creates and deletes are blocked on archived courses.
 
 ### Fixed
 
