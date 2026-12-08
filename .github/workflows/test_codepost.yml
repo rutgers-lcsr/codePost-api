@@ -85,6 +85,15 @@ jobs:
             - name: Run migrations
               run: poetry run python manage.py migrate --run-syncdb
 
+            # The Docker execution tests need each language's base image on the
+            # runner. A rebuilt or cleaned runner has none, and the tests then
+            # fail with "No such image" instead of skipping.
+            - name: Pull autograder base images
+              run: |
+                  for image in python:3.12-slim node:20-slim gcc:13 eclipse-temurin:17-jdk eclipse-temurin:21-jdk r-base:latest ruby:3.2-slim php:8.2-cli; do
+                      docker image inspect "$image" > /dev/null 2>&1 || docker pull "$image"
+                  done
+
             - name: Run tests with coverage
               run: poetry run coverage run -m pytest core/tests/ autograder/tests/ -v
 
