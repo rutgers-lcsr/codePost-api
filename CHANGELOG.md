@@ -19,6 +19,12 @@ The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - `POST /courses/` with `cloneFrom` now answers 400 when the source course does not exist or
   the caller is not on its staff. It used to log a warning and return an empty course, which
   read as a clone that had worked.
+- `codepost_search_docs` returned no results when a section larger than the response budget
+  ranked first (the 4.4.0 changelog entry did, for any query about agents). Oversized sections
+  are now split at `###` headings, and one that still does not fit is cut short.
+- The C++, R, Node, PHP and Ruby file executors now pull their base image when the host does
+  not have it, as the Python and Java ones already did. On a fresh worker or CI runner they
+  failed every run with `No such image`.
 
 ## [4.4.0] — Environment Packages, Agent Approvals & Outage Robustness
 
