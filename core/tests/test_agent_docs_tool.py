@@ -88,6 +88,26 @@ class TestSearchDocs:
         assert err["code"] == "NOT_FOUND"
         assert len(err["context"]["availableKeys"]) > 20
 
+    def test_an_oversized_section_does_not_empty_the_results(
+            self, api_client, read_key, tmp_path, monkeypatch):
+        """A section bigger than the response budget used to rank first, push
+        every other result out, then be dropped itself."""
+        from core.agent import shaping
+        from core.agent.tools import docs
+        big = "widget " * shaping.MAX_RESULT_CHARS
+        (tmp_path / "big.md").write_text(
+            f"---\nkey: big\ntitle: Big\n---\n\n## Release\n\n{big}\n\n"
+            f"### Widgets\n\nA widget note.\n")
+        (tmp_path / "small.md").write_text(
+            "---\nkey: small\ntitle: Small\n---\n\n## Widgets\n\nOne widget.\n")
+        monkeypatch.setattr(docs, "_DOCS_DIR", tmp_path)
+
+        result = call(api_client, read_key, {"query": "widget"})
+        results = result["structuredContent"]["data"]["results"]
+        assert {r["page"] for r in results} == {"big", "small"}
+        assert "Release › Widgets" in {r["section"] for r in results}
+        assert len(json.dumps(result["structuredContent"])) <= shaping.MAX_RESULT_CHARS
+
     def test_mcp_docs_page_is_searchable(self, api_client, read_key):
         """The instructor MCP guide itself should be findable — dogfood."""
         result = call(api_client, read_key, {"query": "confirmation code agent"})

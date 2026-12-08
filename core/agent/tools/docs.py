@@ -9,7 +9,8 @@ reason over.
 
 Pages are split into sections at ``##`` headings; search scores title,
 heading and body matches separately so "how do I release feedback" lands on
-the right section of the grading guide rather than the whole page.
+the right section of the grading guide rather than the whole page. A section
+too big to return (a release in the changelog) is split again at ``###``.
 """
 from __future__ import annotations
 
@@ -26,6 +27,11 @@ _DOCS_DIR = Path(settings.BASE_DIR) / 'docs' / 'user'
 # Same substitution DocsLoader.ts applies in the UI: docs hardcode the
 # production API URL; rewrite it to this deployment's.
 _HARDCODED_API_URL = 'https://codepost-api.cs.rutgers.edu'
+
+# One section has to fit the response budget with room to spare: enforce_budget
+# trims a result list from the end, so an oversized section ranked first used to
+# push every other result out and then go itself, leaving an empty answer.
+_MAX_SECTION_CHARS = shaping.MAX_RESULT_CHARS // 2
 
 # module-level cache, invalidated when any file's mtime changes
 _cache: dict = {'stamp': None, 'pages': []}
@@ -56,8 +62,27 @@ def _split_sections(body: str) -> list[dict]:
             current['lines'].append(line)
     if current['lines']:
         sections.append(current)
-    return [{'heading': s['heading'], 'text': '\n'.join(s['lines']).strip()}
-            for s in sections if '\n'.join(s['lines']).strip() or s['heading']]
+    sections = [{'heading': s['heading'], 'text': '\n'.join(s['lines']).strip()}
+                for s in sections if '\n'.join(s['lines']).strip() or s['heading']]
+    return [part for s in sections for part in _split_oversized(s)]
+
+
+def _split_oversized(section: dict) -> list[dict]:
+    """Split a section over the size cap at its ### headings, if it has any."""
+    if len(section['text']) <= _MAX_SECTION_CHARS:
+        return [section]
+    parts = []
+    current = {'heading': section['heading'], 'lines': []}
+    for line in section['text'].splitlines():
+        if line.startswith('### '):
+            parts.append(current)
+            current = {'heading': f"{section['heading']} › {line[4:].strip()}",
+                       'lines': []}
+        else:
+            current['lines'].append(line)
+    parts.append(current)
+    return [{'heading': p['heading'], 'text': '\n'.join(p['lines']).strip()}
+            for p in parts if '\n'.join(p['lines']).strip()]
 
 
 def _load_pages() -> list[dict]:
@@ -179,11 +204,15 @@ def search_docs(ctx, query: str = '', page: str = '', limit: int = 5):
     results = []
     for score, p, section in hits[:shaping.clamp_limit(limit)]:
         heading = f"## {section['heading']}\n\n" if section['heading'] else ''
+        text = section['text']
+        if len(text) > _MAX_SECTION_CHARS:
+            text = (text[:_MAX_SECTION_CHARS].rstrip()
+                    + f"\n\n(Section cut short. Fetch the page with page='{p['key']}'.)")
         results.append({
             'page': p['key'],
             'title': p['title'],
             'section': section['heading'] or '(introduction)',
-            'markdown': heading + section['text'],
+            'markdown': heading + text,
         })
 
     return shaping.enforce_budget(shaping.envelope(
