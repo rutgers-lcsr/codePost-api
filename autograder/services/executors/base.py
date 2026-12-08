@@ -640,6 +640,12 @@ class Executor(abc.ABC):
         if not client:
             return None
 
+        # Pull the image if this host does not have it. Not every executor checks
+        # before it gets here, and containers.create does not pull.
+        if not self._ensure_image(image_name):
+            self.log("Docker image is not available: " + image_name)
+            return None
+
         try:
             container = client.containers.create(
                 image=image_name,
