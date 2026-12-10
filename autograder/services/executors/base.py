@@ -460,6 +460,15 @@ class Executor(abc.ABC):
         limit = cls.MAX_MEMORY_NETWORK if needs_network else cls.MAX_MEMORY
         return f"Execution exceeded the sandbox memory limit ({limit}) and was stopped."
 
+    @staticmethod
+    def _kill_quietly(container: Any) -> None:
+        """Kill a container in an error path. It may already have exited (Docker
+        answers 409), and that must not replace the error being handled."""
+        try:
+            container.kill()
+        except Exception as e:
+            logger.debug(f"Container kill skipped: {e}")
+
     def _oom_error(self, container: Any, needs_network: bool) -> Optional[str]:
         """
         The memory-limit message when the kernel OOM-killed a process in this
@@ -875,7 +884,7 @@ class Executor(abc.ABC):
                 logs = container.logs(stdout=True, stderr=True, stream=False)
                 # Process logs and return ExecutionResult
             except ReadTimeout:
-                container.kill()
+                self._kill_quietly(container)
                 return ExecutionResult.error("Execution timed out")
             except Exception as e:
                 return ExecutionResult.error(f"Execution error: {str(e)}")
@@ -1789,10 +1798,10 @@ class NotebookExecutor(Executor):
                 return ExecutionResult.error(f"Execution failed to produce valid results. Stdout preview: {stdout[:200]}")
 
         except ReadTimeout:
-            container.kill()
+            self._kill_quietly(container)
             return ExecutionResult.error_notebook(nb, "Execution timed out")
         except Exception as e:
-            container.kill()
+            self._kill_quietly(container)
             return ExecutionResult.from_exception(e, notebook=nb)
         finally:
             self.log("Cleaning up Docker container")
