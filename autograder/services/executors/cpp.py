@@ -149,7 +149,7 @@ class CPPExecutor(Executor):
                 tests=test_results
             )
         except Exception as e:
-            container.kill()
+            self._kill_quietly(container)
             return ExecutionResult.from_exception(e)
         finally:
             container.remove()
