@@ -23,7 +23,13 @@ class FileHandlerTests(SimpleTestCase):
         reqs = handler.get_requirements()
         self.assertIn("numpy", reqs)
         self.assertIn("pandas", reqs)
-        
+
+    def test_python_requirements_map_import_names_to_pypi(self):
+        code = "import shapefile\nfrom bson import ObjectId\nimport pymongo"
+        f = File(name="test.py", extension="py", data=code)
+        reqs = FileHandlerFactory.get_handler(f).get_requirements().split("\n")
+        self.assertEqual(reqs, ["pymongo", "pyshp"])
+
     def test_factory_java(self):
         f = File(name="Test.java", extension="java", data="import java.util.List;")
         handler = FileHandlerFactory.get_handler(f)

@@ -13,6 +13,8 @@ class PythonHandler(BaseFileHandler):
         "bs4": "beautifulsoup4",
         "yaml": "pyyaml",
         "dateutil": "python-dateutil",
+        "shapefile": "pyshp",
+        "bson": "pymongo",  # the PyPI "bson" package breaks pymongo's bundled bson
     }
 
     def get_language(self) -> str:
