@@ -72,6 +72,21 @@ class RunFileTaskEventsTestCase(ExecutionEventBaseTestCase):
         self.assertEqual(event.triggered_by_id, self.user.id)
         self.assertEqual(event.file_id, self.file.id)
 
+    def test_failure_stores_stderr_tail_but_classifies_on_error_text(self):
+        from autograder import tasks
+        failing = ExecutionResult(
+            success=False, err="Non-zero exit code: 2",
+            stderr="usage: run.py --output OUT\nerror: docker-style words in student output")
+        failing.raw_error = "Student code exited with code 2"
+        with mock.patch.object(tasks.Executor, 'factory',
+                               return_value=self._fake_executor(failing)):
+            tasks.run_file_task(self.file.id, self.user.id, force_execute=True)
+
+        event = AutograderExecutionEvent.objects.get()
+        self.assertEqual(event.error_category, 'runtime_error')  # not 'infra' from stderr
+        self.assertEqual(event.error_message, 'Student code exited with code 2')
+        self.assertIn('usage: run.py --output OUT', event.error_detail)
+
     def test_execution_time_and_image_recorded(self):
         from autograder import tasks
         self.environment.image_name = 'codepost/python-3.12:abc'

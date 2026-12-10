@@ -410,6 +410,11 @@ except (SyntaxError, IndentationError, TabError) as e:
         f"{STUDENT_CODE_SYNTAX_ERROR_MSG}",
         file=sys.stderr,
     )
+except SystemExit as e:
+    # sys.exit()/argparse in student code. Mark it so the executor can tell a
+    # student exit apart from a runner failure, then exit as before.
+    template_log(f"Student code raised SystemExit({e.code!r})", "EXIT")
+    raise
 except Exception as e:
     # If the student code crashes at top-level, we print the error
     # but we still proceed to run tests (which will likely fail if they depend on defined functions)

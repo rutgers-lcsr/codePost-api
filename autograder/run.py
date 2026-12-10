@@ -531,12 +531,12 @@ def RunSubmission(self, submissionID: int):
     # RunSubmission never consults the cache, so these are always cached=False.
     from autograder.services.execution_events import record_execution_event
 
-    def record_event(f, success, error_text=None, execution_time=None):
+    def record_event(f, success, error_text=None, execution_time=None, error_detail=None):
         record_execution_event(
             trigger='submission_run', cached=False, success=success,
             file=f, submission=submission, assignment=submission.assignment,
             language=environment.language, image_name=environment.image_name,
-            execution_time=execution_time, error_text=error_text,
+            execution_time=execution_time, error_text=error_text, error_detail=error_detail,
         )
 
     if not run_files:
@@ -605,7 +605,8 @@ def RunSubmission(self, submissionID: int):
                 logger.info(f"[RunSubmission] Successfully cached execution for file {f.id}")
                 # The stats event reflects the executor's own outcome (a cached
                 # failure is still a failed execution), not the cache-save result.
-                record_event(f, result.success, result.stats_error_text, result.execution_time)
+                record_event(f, result.success, result.stats_error_text, result.execution_time,
+                             result.stats_error_detail)
 
 
                 

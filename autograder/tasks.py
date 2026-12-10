@@ -48,7 +48,8 @@ def run_file_task(file_id: int, user_id: int, timeout: int = 30, force_execute: 
 
         record_execution_event(trigger='file_run', cached=False, success=result.success,
                                file=file_obj, user=user, execution_time=result.execution_time,
-                               error_text=result.stats_error_text)
+                               error_text=result.stats_error_text,
+                               error_detail=result.stats_error_detail)
 
         return {
             **result.to_dict(),
@@ -171,7 +172,8 @@ def run_file_streaming_task(
 
         record_execution_event(trigger='file_run', cached=False, success=result.success,
                                file=file_obj, user=user, execution_time=result.execution_time,
-                               error_text=result.stats_error_text)
+                               error_text=result.stats_error_text,
+                               error_detail=result.stats_error_detail)
 
         submission, _, _ = file_obj.get_file_info()
         response_data = {

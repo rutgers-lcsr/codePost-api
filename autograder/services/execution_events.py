@@ -29,11 +29,13 @@ def _current_task_id():
 
 def record_execution_event(*, trigger, cached, success, file=None, assignment=None,
                            submission=None, user=None, language=None, image_name=None,
-                           execution_time=None, error_text=None):
+                           execution_time=None, error_text=None, error_detail=None):
   """Persist one AutograderExecutionEvent. Safe to call from any execution path.
 
   Resolves submission/course/assignment from `file` when not given, and
   snapshots the environment language and image when they are not given.
+  `error_text` is classified; `error_detail` (default: error_text) is stored
+  for diagnosis and may carry extra output such as the stderr tail.
   """
   try:
     from core.models import AutograderExecutionEvent, Environment
@@ -55,7 +57,7 @@ def record_execution_event(*, trigger, cached, success, file=None, assignment=No
     if not success:
       # classify_error maps empty/None text to ('unknown', '')
       error_category, error_message = classify_error(error_text)
-      error_detail = (error_text or '')[:MAX_ERROR_DETAIL_LENGTH]
+      error_detail = (error_detail or error_text or '')[:MAX_ERROR_DETAIL_LENGTH]
     else:
       error_category, error_message, error_detail = '', '', ''
 

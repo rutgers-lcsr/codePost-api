@@ -279,6 +279,7 @@ class PythonExecutor(Executor):
                     else:
                         template_logs = extracted_template_logs
                 stderr = template_line_regex.sub("", stderr).lstrip("\r\n")
+            student_exited = "[CODEPOST_TEMPLATE][EXIT]" in template_logs
 
             img_regex = re.compile(r'<<<CODEPOST_PLOT:(.*?)>>>', re.DOTALL)
             images = []
@@ -301,7 +302,8 @@ class PythonExecutor(Executor):
             end_time = datetime.now()
             execution_time = (end_time - start_time).total_seconds()
             oom_error = self._oom_error(container, needs_network)
-            success = result.get('StatusCode', 1) == 0 and oom_error is None
+            exit_code = result.get('StatusCode', 1)
+            success = exit_code == 0 and oom_error is None
             self.log(f"Execution completed in {execution_time:.2f}s with exit code {result.get('StatusCode', 1)}")
 
             # Truncate output if too large
@@ -327,6 +329,10 @@ class PythonExecutor(Executor):
                 system_logs=full_system_logs,
                 tests=test_results
             )
+            if not success and not oom_error:
+                # Stats-only: say whether the exit came from student code (sys.exit/argparse).
+                result.raw_error = (f"Student code exited with code {exit_code}" if student_exited
+                                    else f"Non-zero exit code: {exit_code} (not from student code)")
 
             return result
         except ReadTimeout:

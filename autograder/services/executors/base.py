@@ -49,6 +49,9 @@ except ImportError:
 
 logger = logging.getLogger(__name__)
 
+# How much of stderr a failed run's stats event keeps (superuser-only).
+STATS_STDERR_TAIL_LENGTH = 4000
+
 
 # =============================================================================
 # nbformat v4 Type Definitions
@@ -192,6 +195,15 @@ class ExecutionResult:
     def stats_error_text(self) -> Optional[str]:
         """Error text for AutograderExecutionEvent (superuser-only): raw when we have it."""
         return self.raw_error or self.err or self.stderr
+
+    @property
+    def stats_error_detail(self) -> Optional[str]:
+        """stats_error_text plus the tail of stderr, so a stats event shows why the run failed."""
+        text = self.stats_error_text
+        tail = (self.stderr or "")[-STATS_STDERR_TAIL_LENGTH:].strip()
+        if not tail or text == self.stderr:
+            return text
+        return f"{text}\n--- stderr (tail) ---\n{tail}" if text else tail
 
     @classmethod
     def error_notebook(cls, nb: nbformat.NotebookNode, message: str) :

@@ -837,7 +837,8 @@ class TestService:
         from autograder.services.execution_events import record_execution_event
         record_execution_event(trigger='test_run', cached=False, success=result.success,
                                file=file, user=user, execution_time=result.execution_time,
-                               error_text=result.stats_error_text)
+                               error_text=result.stats_error_text,
+                               error_detail=result.stats_error_detail)
 
         return {
             "success": result.success,
