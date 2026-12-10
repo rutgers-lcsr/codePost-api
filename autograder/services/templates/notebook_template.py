@@ -620,9 +620,10 @@ execution_time = end_time - script_start_time
 # Construct final JSON
 final_result = {
     "success": len(failed_packages) == 0,
-    "stdout": "", 
-    "stderr": "", 
-    "error": None,
+    "stdout": "",
+    "stderr": "",
+    # Say why the run failed; otherwise the only clue is buried in the install log.
+    "error": f"Could not install package(s): {', '.join(failed_packages)}" if failed_packages else None,
     "execution_time": execution_time,
     "output_data": {
         "cells": results

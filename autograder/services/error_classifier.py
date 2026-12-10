@@ -35,6 +35,7 @@ _CATEGORY_SIGNALS = [
         'modulenotfounderror',
         'importerror: no module',
         'no module named',
+        'could not install package',               # notebook auto-install
         'cannot find module',                      # node
         'there is no package called',              # R
         r'package [\w.]* ?does not exist',         # java
