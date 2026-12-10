@@ -1,0 +1,200 @@
+# Deploy to Production Server (API)
+#
+# Branching model:
+#   main              — day-to-day development, auto-deploys to dev server
+#   release/<version> — cut from main via "Create Release Branch" workflow
+#
+# Release flow:
+#   1. Run "Create Release Branch" workflow to cut release/<version> from main
+#   2. Test on the release branch (CI runs automatically)
+#   3. Run THIS workflow and enter release/<version> in the "branch" input
+#      (defaults to the ref it was dispatched from). The head of that branch
+#      is what gets deployed; its name determines the version tag.
+#   4. This deploys to production, creates a git tag v<version>, creates a
+#      GitHub Release, and triggers SDK regeneration in codePost-ui and
+#      codepost-python via repository_dispatch
+#
+# Hotfix flow:
+#   1. Fix the bug on main first
+#   2. Cherry-pick the fix onto the active release branch
+#   3. Bump the release branch to release/<new-version> (or re-cut) and re-run
+#      this workflow against it
+#
+# Runners: production-data, production-api, production-workers, testing-codepost
+
+name: Deploy to Test Server
+
+on:
+    push:
+        branches: [test]
+concurrency:
+    group: deploy-test
+    cancel-in-progress: false
+
+jobs:
+    deploy_data:
+        environment: test 
+        runs-on: test-data
+        env:
+            ROOT_DATABASE_PASSWORD: ${{ secrets.ROOT_DATABASE_PASSWORD }}
+            DB_HOSTNAME: ${{ vars.DB_HOSTNAME }}
+            DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+            API_USER: ${{ vars.API_USER }}
+            API_PASSWORD: ${{ secrets.API_PASSWORD }}
+            NFS_SERVER_IP: ${{ vars.NFS_SERVER_IP }}
+            NFS_SHARE_PATH: ${{ vars.NFS_SHARE_PATH }}
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v5
+
+            - name: Set up .env
+              run: |
+                  cat <<EOF > .env
+                  ROOT_DATABASE_PASSWORD=${{ secrets.ROOT_DATABASE_PASSWORD }}
+                  DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+                  DB_HOSTNAME=${{ vars.DB_HOSTNAME }}
+                  API_USER=${{ vars.API_USER }}
+                  API_PASSWORD=${{ secrets.API_PASSWORD }}
+                  NFS_SERVER_IP=${{ vars.NFS_SERVER_IP }}
+                  NFS_SHARE_PATH=${{ vars.NFS_SHARE_PATH }}
+                  EOF
+            - name: Deploy docker containers for database, redis, adminer, and flower
+              run: |
+                  docker compose -f docker-compose-data.yml build
+                  docker compose -f docker-compose-data.yml up -d --remove-orphans --wait --wait-timeout 180
+            - name: Remove docker artifacts
+              run: |
+                  docker system prune -f
+            - name: Notify database deployment success
+              run: echo "Database deployment to test server successful!"
+    deploy:
+        needs: [deploy_data]
+        environment: test 
+        runs-on: test-api
+        env:
+            DEBUG: false
+            API_URL: ${{ vars.API_URL }}
+            CLIENT_URL: ${{ vars.CLIENT_URL }}
+            DB_HOSTNAME: ${{ vars.DB_HOSTNAME }}
+            DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+            API_USER: ${{ vars.API_USER }}
+            API_PASSWORD: ${{ secrets.API_PASSWORD }}
+            SECRET_KEY: ${{ secrets.SECRET_KEY }}
+            EMAIL_HOST: ${{ vars.EMAIL_HOST }}
+            DEFAULT_EMAIL_FROM: ${{ vars.DEFAULT_EMAIL_FROM }}
+            NFS_SERVER_IP: ${{ vars.NFS_SERVER_IP }}
+            NFS_SHARE_PATH: ${{ vars.NFS_SHARE_PATH }}
+            WORKER_SHELL_SHARED_SECRET: ${{ secrets.WORKER_SHELL_SHARED_SECRET }}
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v5
+
+            - name: Set up Certs
+              run: |
+                  HOSTNAME=$(hostname)
+                  cp -rflT /etc/letsencrypt/live/$HOSTNAME/ certs/
+
+            - name: Set up .env
+              run: |
+                  cat <<EOF > .env
+                  DEBUG=${{ env.DEBUG }}
+                  API_URL=${{ vars.API_URL }}
+                  CLIENT_URL=${{ vars.CLIENT_URL }}
+                  SECRET_KEY=${{ secrets.SECRET_KEY }}
+                  FIELD_ENCRYPTION_KEY=${{ secrets.FIELD_ENCRYPTION_KEY }}
+                  DB_HOSTNAME=${{ vars.DB_HOSTNAME }}
+                  DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+                  API_USER=${{ vars.API_USER }}
+                  API_PASSWORD=${{ secrets.API_PASSWORD }}
+                  EMAIL_HOST=${{ vars.EMAIL_HOST }}
+                  DEFAULT_EMAIL_FROM=${{ vars.DEFAULT_EMAIL_FROM }}
+                  NFS_SERVER_IP=${{ vars.NFS_SERVER_IP }}
+                  NFS_SHARE_PATH=${{ vars.NFS_SHARE_PATH }}
+                  WORKER_SHELL_SHARED_SECRET=${{ secrets.WORKER_SHELL_SHARED_SECRET }}
+                  EOF
+
+            - name: Build and deploy
+              run: |
+                  docker compose -f docker-compose-prod.yml build 
+                  docker compose -f docker-compose-prod.yml up -d --remove-orphans --wait --wait-timeout 180
+
+            - name: Restart nginx (picks up nginx.conf and renewed certs)
+              # nginx.conf and certs/ are bind mounts by path. The checkout replaces them
+              # with new inodes, so the running container keeps stale copies (nginx serves
+              # the certs it loaded at boot, but `exec nginx -t` cannot even see them) and
+              # compose never recreates codepost-entry for a mount-content change. Validate
+              # the new config against the new certs first, then restart to re-bind.
+              run: |
+                  docker run --rm -v "$PWD/nginx.conf:/etc/nginx/nginx.conf:ro" -v "$PWD/certs:/etc/ssl/certs:ro" nginx:latest nginx -t
+                  docker compose -f docker-compose-prod.yml restart codepost-entry
+
+            - name: Verify API readiness
+              run: |
+                  for i in $(seq 1 18); do
+                      if curl -fsS --max-time 10 "${API_URL}/health-check/ready/"; then echo; exit 0; fi
+                      echo "API not ready yet ($i/18)"; sleep 10
+                  done
+                  echo "::error::API did not report ready at ${API_URL}/health-check/ready/"; exit 1
+
+            - name: Remove docker artifacts
+              run: |
+                  docker system prune -f
+
+            - name: Notify deployment success
+              run: echo "Deployment to test server successful!"
+    deploy_workers:
+        needs: [deploy]
+        environment: test 
+        runs-on: test-workers
+        env:
+            DEBUG: false
+            API_URL: ${{ vars.API_URL }}
+            CLIENT_URL: ${{ vars.CLIENT_URL }}
+            DB_HOSTNAME: ${{ vars.DB_HOSTNAME }}
+            DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+            EMAIL_HOST: ${{ vars.EMAIL_HOST }}
+            DEFAULT_EMAIL_FROM: ${{ vars.DEFAULT_EMAIL_FROM }}
+            NFS_SERVER_IP: ${{ vars.NFS_SERVER_IP }}
+            NFS_SHARE_PATH: ${{ vars.NFS_SHARE_PATH }}
+            CELERY_CONCURRENCY: ${{ vars.CELERY_CONCURRENCY }}
+            WORKER_SHELL_SHARED_SECRET: ${{ secrets.WORKER_SHELL_SHARED_SECRET }}
+            # Interpolated by compose into codepost-ai-worker ONLY — deliberately
+            # NOT written to .env, so the autograder container never sees it.
+            FIELD_ENCRYPTION_KEY: ${{ secrets.FIELD_ENCRYPTION_KEY }}
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v5
+
+            - name: Set up .env
+              run: |
+                  cat <<EOF > .env
+                  DEBUG=${{ env.DEBUG }}
+                  API_URL=${{ vars.API_URL }}
+                  CLIENT_URL=${{ vars.CLIENT_URL }}
+                  SECRET_KEY=${{ secrets.SECRET_KEY }}
+                  DB_HOSTNAME=${{ vars.DB_HOSTNAME }}
+                  DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+                  API_USER=${{ vars.API_USER }}
+                  API_PASSWORD=${{ secrets.API_PASSWORD }}
+                  EMAIL_HOST=${{ vars.EMAIL_HOST }}
+                  DEFAULT_EMAIL_FROM=${{ vars.DEFAULT_EMAIL_FROM }}
+                  NFS_SERVER_IP=${{ vars.NFS_SERVER_IP }}
+                  NFS_SHARE_PATH=${{ vars.NFS_SHARE_PATH }}
+                  CELERY_CONCURRENCY=${{ vars.CELERY_CONCURRENCY }}
+                  WORKER_SHELL_SHARED_SECRET=${{ secrets.WORKER_SHELL_SHARED_SECRET }}
+                  EOF
+
+            # `--profile beat` starts codepost-beat (scheduled publish/feedback release,
+            # quiz sweeps, reaper). EXACTLY ONE beat may run deployment-wide — this is
+            # the only production worker node; a second one must not get the flag.
+            - name: Build and deploy workers only
+              run: |
+                  docker compose -f docker-compose-worker.yml --profile beat build
+                  docker compose -f docker-compose-worker.yml --profile beat up -d --remove-orphans --wait --wait-timeout 180
+
+            - name: Remove docker artifacts
+              run: |
+                  docker system prune -f
+
+            - name: Notify workers deployment success
+              run: echo "Workers deployment to test server successful!"
