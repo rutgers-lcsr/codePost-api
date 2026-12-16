@@ -124,6 +124,8 @@ services:
         volumes:
             - /var/run/docker.sock:/var/run/docker.sock
         restart: unless-stopped
+        # Never an OOM-killer victim: it restarts the containers that are.
+        oom_score_adj: -1000
         logging:
             driver: json-file
             options:
