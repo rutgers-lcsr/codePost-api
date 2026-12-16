@@ -14,8 +14,31 @@ The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 
 ## [Unreleased]
 
+## [4.5.0] — Autograder Failure Reporting
+
+### Added
+
+- A test-environment deploy workflow (`deploy_test.yml`) that deploys pushes to the `test`
+  branch onto the test VMs. CI also runs on `test`.
+
+### Changed
+
+- Autograder stats events say whether a non-zero exit came from student code
+  (`Student code exited with code N`, e.g. `sys.exit()` or an argparse usage error) or from
+  outside it (`Non-zero exit code: N (not from student code)`). The student-facing message is
+  unchanged. Failed runs also store the last 4000 characters of stderr in `error_detail`, shown
+  under **Show failures**. The category is still classified from the short error text.
+
 ### Fixed
 
+- A notebook run whose package auto-install failed was marked failed with no error, so the stats
+  dashboard showed the first install log line as a runtime error. It now reports
+  `Could not install package(s): …`, classified as a missing dependency.
+- Auto-install now maps `import shapefile` to `pyshp` and `bson` to `pymongo`; both used to fail
+  to install.
+- When an executor killed a container that had already exited, Docker's 409 Conflict replaced
+  the real error and the run was recorded as an infrastructure failure. The kill no longer
+  raises.
 - `POST /courses/` with `cloneFrom` now answers 400 when the source course does not exist or
   the caller is not on its staff. It used to log a warning and return an empty course, which
   read as a clone that had worked.
