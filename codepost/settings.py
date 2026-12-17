@@ -368,7 +368,7 @@ print(rows[0])
 
 See the [Python SDK Repository](https://github.com/rutgers-lcsr/codepost-python) for more examples.
 """,
-    'VERSION': '4.5.0',
+    'VERSION': '4.5.1',
     'SERVE_INCLUDE_SCHEMA': False,
     'SWAGGER_UI_SETTINGS': {
         'deepLinking': True,

@@ -70,7 +70,7 @@ class TestStudentSubmissionsFilesQueryCount(APITestCase):
   def _hit(self, student, assignment):
     client = APIClient()
     client.force_authenticate(user=student)
-    url = f'/assignments/{assignment.id}/submissions/?student={student.email}&compact=1'
+    url = f'/assignments/{assignment.id}/submissions/?student={student.email}'
     with CaptureQueriesContext(connection) as ctx:
       resp = client.get(url)
     return len(ctx.captured_queries), resp

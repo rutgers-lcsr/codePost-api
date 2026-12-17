@@ -22,7 +22,9 @@ RUN python manage.py collectstatic --no-input
 RUN chmod +x init.sh
 
 # API runs as root — requires Docker socket access and write access to NFS-mounted volumes
-CMD ["/opt/app/init.sh", "gunicorn", "--workers=4", "--worker-class", "uvicorn_worker.UvicornWorker", "codepost.asgi:application", "--bind", "0.0.0.0:8000"]
+# --max-requests recycles each worker periodically: a worker never returns memory to the OS
+# after a large response, so without recycling it stays at its high-water mark indefinitely.
+CMD ["/opt/app/init.sh", "gunicorn", "--workers=4", "--worker-class", "uvicorn_worker.UvicornWorker", "--max-requests", "1000", "--max-requests-jitter", "100", "codepost.asgi:application", "--bind", "0.0.0.0:8000"]
 
 FROM python:3.12 AS worker
 

@@ -181,9 +181,7 @@ class SubmissionSerializer(SubmissionSerializerWithoutFiles):
     return newData
 
 
-class AnonymousSubmissionSerializer(serializers.ModelSerializer):
-  # Explicitly use SubmissionFileSerializer for the files relationship
-  files = SubmissionFileSerializer(many=True, read_only=True)
+class AnonymousSubmissionSerializerWithoutFiles(serializers.ModelSerializer):
   grader = serializers.SlugRelatedField(many=False, slug_field='email', queryset=User.objects.all())
   questionResponder = serializers.SlugRelatedField(
       many=False, slug_field='email', queryset=User.objects.all(), required=False, allow_null=True)
@@ -191,10 +189,19 @@ class AnonymousSubmissionSerializer(serializers.ModelSerializer):
   class Meta:
     model = Submission
 
-    fields = ('id', 'assignment', 'grader', 'isFinalized', 'dateEdited', 'grade', 'files', 'queueOrderKey', 'dateUploaded', 'questionIsOpen',
+    fields = ('id', 'assignment', 'grader', 'isFinalized', 'dateEdited', 'grade', 'queueOrderKey', 'dateUploaded', 'questionIsOpen',
               'questionIsRegrade', 'questionText', 'questionResponder', 'questionResponse', 'questionDate', 'responseDate', 'tests', 'testRunsCompleted', 'lateDayCreditsUsed')
-    read_only_fields = ('id', 'assignment', 'files',
+    read_only_fields = ('id', 'assignment',
                         'questionText', 'questionDate', 'responseDate', 'tests', 'testRunsCompleted')
+
+
+class AnonymousSubmissionSerializer(AnonymousSubmissionSerializerWithoutFiles):
+  # Explicitly use SubmissionFileSerializer for the files relationship
+  files = SubmissionFileSerializer(many=True, read_only=True)
+
+  class Meta(AnonymousSubmissionSerializerWithoutFiles.Meta):
+    fields = AnonymousSubmissionSerializerWithoutFiles.Meta.fields + ('files',)
+    read_only_fields = AnonymousSubmissionSerializerWithoutFiles.Meta.read_only_fields + ('files',)
 
 # NOTE: SubmissionStatusSerializer and SubmissionStatusUnreleasedSerializer have been removed.
 # StudentSubmissionSerializer now handles all student cases:
@@ -260,6 +267,15 @@ class StudentSubmissionSerializer(serializers.ModelSerializer):
     else:
       # Otherwise, return files WITHOUT comments to prevent 403 errors on frontend
       return SubmissionFileWithoutCommentsSerializer(obj.files.all(), many=True).data
+
+class StudentSubmissionSerializerWithoutFiles(StudentSubmissionSerializer):
+  # Same grade/grader/response masking as StudentSubmissionSerializer, minus the file contents.
+  files = None
+
+  class Meta(StudentSubmissionSerializer.Meta):
+    fields = tuple(f for f in StudentSubmissionSerializer.Meta.fields if f != 'files')
+    read_only_fields = tuple(f for f in StudentSubmissionSerializer.Meta.read_only_fields if f != 'files')
+
 
 class StudentSubmissionWithoutGradeSerializer(serializers.ModelSerializer):
   # Explicitly use SubmissionFileSerializer for the files relationship

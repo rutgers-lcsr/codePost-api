@@ -8,7 +8,7 @@ from rest_framework import serializers
 from rest_framework.request import Request
 from core.serializers.assignment import AssignmentSerializer, AssignmentGraderSerializer, AssignmentStudentSerializer, AssignmentSerializerWithStatisticsAndSummary, AssignmentStudentSerializerNoStats, AssignmentStudentSerializerWithStats, AssignmentCloneSerializer, AssignmentGenerateTestSerializer, AssignmentGenerateTestResponseSerializer
 from core.serializers.assignmentDataSet import AssignmentDataSetSerializer
-from core.serializers.submission import AnonymousSubmissionSerializer, SubmissionSerializer, StudentSubmissionSerializer, SubmissionSerializerWithoutFiles, SubmissionWithTestsSerializer
+from core.serializers.submission import AnonymousSubmissionSerializer, AnonymousSubmissionSerializerWithoutFiles, SubmissionSerializer, StudentSubmissionSerializer, StudentSubmissionSerializerWithoutFiles, SubmissionSerializerWithoutFiles, SubmissionWithTestsSerializer
 from core.serializers.rubricCategory import RubricCategorySerializer, RubricCategoryStudentSerializer
 from core.serializers.rubricComment import RubricCommentSerializer
 from core.serializers.quiz import QuizSerializer
@@ -551,6 +551,7 @@ class AssignmentViewSet(ListProtectedViewSet):
 
     grader = self.request.query_params.get('grader', None)
     shouldReturnCompact = self.request.query_params.get('compact', None)
+    isCompact = shouldReturnCompact is not None and shouldReturnCompact != '0'
     # select_related the grader (FK) and assignment->course (the Submission.course property walks
     # assignment.course, otherwise 2 FK queries per submission). Every serializer variant returns
     # tests; files (+ per-file comments/edit) are prefetched only on the branches that serialize
@@ -594,7 +595,8 @@ class AssignmentViewSet(ListProtectedViewSet):
     # The student serializer renders files (StudentSubmissionSerializer.get_files) and each file's
     # `edit` reverse-OneToOne (SubmissionFileWithoutCommentsSerializer.get_edit); prefetch files with
     # `edit` select_related so the dashboard's per-assignment call doesn't N+1 over files or edits.
-    if isOnlyStudent:
+    # compact (the dashboard and the Jupyter extension) skips files entirely.
+    if isOnlyStudent and not isCompact:
       submissions = submissions.prefetch_related(
           Prefetch('files', queryset=SubmissionFile.objects.select_related('edit'))
       )
@@ -654,15 +656,24 @@ class AssignmentViewSet(ListProtectedViewSet):
       # - Masks grade while the feedback axis is closed (or hideGrades)
       # - Returns files without comments while the feedback axis is closed
       # - Preserves real isFinalized status so frontend can show submission correctly
-      serializer = StudentSubmissionSerializer(filteredSubs, many=True, context={'request': request})
+      studentSerializer = StudentSubmissionSerializerWithoutFiles if isCompact else StudentSubmissionSerializer
+      serializer = studentSerializer(filteredSubs, many=True, context={'request': request})
 
     # Client has privilege that exceeds a student's
     else:
       if assignment.anonymousGrading and not canViewUnanonymizedSubmissions(user, course):
-        filteredSubs = filteredSubs.prefetch_related('files', 'files__comments', 'files__edit')
-        serializer = AnonymousSubmissionSerializer(filteredSubs, many=True, context={'request': request})
+        if isCompact:
+          if shouldPaginate:
+            page = self.paginate_queryset(filteredSubs)
+            if page is not None:
+              serializer = AnonymousSubmissionSerializerWithoutFiles(page, many=True)
+              return self.get_paginated_response(serializer.data)
+          serializer = AnonymousSubmissionSerializerWithoutFiles(filteredSubs, many=True, context={'request': request})
+        else:
+          filteredSubs = filteredSubs.prefetch_related('files', 'files__comments', 'files__edit')
+          serializer = AnonymousSubmissionSerializer(filteredSubs, many=True, context={'request': request})
       else:
-        if shouldReturnCompact is not None and shouldReturnCompact != '0':
+        if isCompact:
           if shouldPaginate:
             page = self.paginate_queryset(filteredSubs)
             if page is not None:
