@@ -59,6 +59,10 @@ services:
             - ${HOST_DATASET_ROOT:-/mnt/datasets}:/assignment_datasets
             - /tmp/codepost-staging:/staging
         restart: unless-stopped
+        # Hard cap so an oversized response OOM-kills a gunicorn worker inside this container
+        # (the master respawns it) instead of exhausting the host and taking other services down.
+        mem_limit: 12g
+        memswap_limit: 12g
         logging:
             driver: json-file
             options:

@@ -12351,6 +12351,11 @@ paths:
         schema:
           type: integer
         required: true
+      - in: query
+        name: compact
+        schema:
+          type: string
+        description: If set to '1', return submissions without nested file data.
       - in: path
         name: id
         schema:
