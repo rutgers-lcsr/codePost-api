@@ -14,6 +14,27 @@ The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 
 ## [Unreleased]
 
+## [4.5.1] — API Memory Fixes
+
+### Fixed
+
+- Listing an assignment's or a section's submissions could use several GB of API memory: every
+  file's contents (binaries are stored as base64) were serialized in one response, and a gunicorn
+  worker keeps that memory afterwards. Overlapping requests for large final projects exhausted the
+  API host in December. `?compact=1` now leaves file contents out on every bulk path:
+  `GET /sections/{id}/submissions/` (new parameter), and the anonymous-grading and student branches
+  of `GET /assignments/{id}/submissions/`, which used to ignore it. The student response keeps the
+  same grade masking. Requests without `compact` are unchanged.
+
+### Changed
+
+- gunicorn recycles each API worker after about 1000 requests (`--max-requests 1000
+  --max-requests-jitter 100`), so memory held after a large response is released.
+- The `codepost-api` container has a memory limit (12 GB in `docker-compose-prod.yml`, 4 GB in
+  `docker-compose.yml`). An oversized response now kills one worker, which gunicorn respawns,
+  instead of the host running out of memory.
+- Autoheal containers run with `oom_score_adj: -1000` so the OOM killer never picks them.
+
 ## [4.5.0] — Autograder Failure Reporting
 
 ### Added
