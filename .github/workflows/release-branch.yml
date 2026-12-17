@@ -2,26 +2,41 @@
 #
 # Create Release Branch (API)
 #
-# Manually triggered. Cuts a release/<version> branch from main.
-# Auto-detects the next minor version from the latest git tag, or accepts
-# a manual version input.
+# Manually triggered. Cuts a release/<version> branch from main and commits the
+# version bump on it (scripts/bump_version.py: pyproject.toml, SPECTACULAR_SETTINGS,
+# schema.yaml, and CHANGELOG.md's [Unreleased] section becomes [<version>] — <title>).
+# The version is the latest git tag bumped by the `bump` input, or the `version` input.
+#
+# It then opens a PR from release/<version> back into main so main carries the new
+# version, and (unless `ui` is false) asks codePost-ui to cut the same version.
 #
 # After running this workflow:
-#   1. CI tests run automatically on the new release/* branch
+#   1. Run CI on the release branch if it did not start (pushes made with
+#      GITHUB_TOKEN do not trigger other workflows)
 #   2. When ready, deploy to production via "Deploy to Production Server"
-#      with ref=release/<version> and version=<version>
-#
-# Run this workflow for BOTH codePost-api and codePost-ui when preparing
-# a coordinated release.
+#      with ref=release/<version>
+#   3. Merge the "chore(release): <version>" PR into main
 
 name: Create Release Branch
 
 on:
     workflow_dispatch:
         inputs:
+            bump:
+                description: "Which part of the latest tag to bump (ignored when version is set)"
+                type: choice
+                options: [minor, patch, major]
+                default: minor
             version:
-                description: "Release version (e.g., 3.3.0). Leave empty to auto-detect from latest tag."
+                description: "Exact release version (e.g., 3.3.0). Overrides bump."
                 required: false
+            title:
+                description: "Changelog title (e.g., API Memory Fixes)"
+                required: false
+            ui:
+                description: "Also cut the same version of codePost-ui"
+                type: boolean
+                default: true
 
 concurrency:
     group: release-branch-api
@@ -33,6 +48,11 @@ jobs:
         runs-on: testing-codepost
         permissions:
             contents: write
+            pull-requests: write
+        env:
+            INPUT_BUMP: ${{ github.event.inputs.bump }}
+            INPUT_VERSION: ${{ github.event.inputs.version }}
+            INPUT_TITLE: ${{ github.event.inputs.title }}
         steps:
             - uses: actions/checkout@v5
               with:
@@ -42,28 +62,75 @@ jobs:
             - name: Determine version
               id: version
               run: |
-                  if [ -n "${{ github.event.inputs.version }}" ]; then
-                    echo "version=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
+                  if [ -n "$INPUT_VERSION" ]; then
+                    VERSION="$INPUT_VERSION"
                   else
                     LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
-                    VERSION=${LATEST_TAG#v}
-                    IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
-                    NEXT_MINOR=$((MINOR + 1))
-                    echo "version=${MAJOR}.${NEXT_MINOR}.0" >> "$GITHUB_OUTPUT"
+                    IFS='.' read -r MAJOR MINOR PATCH <<< "${LATEST_TAG#v}"
+                    case "$INPUT_BUMP" in
+                      major) VERSION="$((MAJOR + 1)).0.0" ;;
+                      patch) VERSION="${MAJOR}.${MINOR}.$((PATCH + 1))" ;;
+                      *)     VERSION="${MAJOR}.$((MINOR + 1)).0" ;;
+                    esac
                   fi
+                  if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                    echo "::error::Version must look like 1.2.3, got '${VERSION}'"
+                    exit 1
+                  fi
+                  if git ls-remote --exit-code --heads origin "release/${VERSION}" > /dev/null; then
+                    echo "::error::release/${VERSION} already exists"
+                    exit 1
+                  fi
+                  echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
-            - name: Create release branch
+            - name: Create release branch with the version bump
+              env:
+                  VERSION: ${{ steps.version.outputs.version }}
               run: |
-                  git checkout -b release/${{ steps.version.outputs.version }}
-                  git push origin release/${{ steps.version.outputs.version }}
+                  git checkout -b "release/${VERSION}"
+                  python3 scripts/bump_version.py "$VERSION" "$INPUT_TITLE"
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+                  git commit -am "chore(release): ${VERSION}"
+                  git push origin "release/${VERSION}"
+
+            # curl rather than `gh` — the testing-codepost runner has no gh CLI.
+            - name: Open PR back into main
+              continue-on-error: true
+              env:
+                  VERSION: ${{ steps.version.outputs.version }}
+              run: |
+                  body=$(python3 -c 'import json, os; v = os.environ["VERSION"]; print(json.dumps({"title": f"chore(release): {v}", "head": f"release/{v}", "base": "main", "body": f"Brings the {v} version bump and changelog cut from release/{v} back into main."}))')
+                  curl -sS --fail-with-body -X POST \
+                    -H "Accept: application/vnd.github+json" \
+                    -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+                    -H "X-GitHub-Api-Version: 2022-11-28" \
+                    "https://api.github.com/repos/${{ github.repository }}/pulls" -d "$body"
+
+            - name: Cut the same codePost-ui release
+              if: ${{ github.event.inputs.ui == 'true' }}
+              continue-on-error: true
+              env:
+                  VERSION: ${{ steps.version.outputs.version }}
+              run: |
+                  body=$(python3 -c 'import json, os; print(json.dumps({"event_type": "release-cut", "client_payload": {"version": os.environ["VERSION"], "title": os.environ.get("INPUT_TITLE", "")}}))')
+                  curl -sS --fail-with-body -X POST \
+                    -H "Accept: application/vnd.github+json" \
+                    -H "Authorization: Bearer ${{ secrets.CROSS_REPO_TOKEN }}" \
+                    -H "X-GitHub-Api-Version: 2022-11-28" \
+                    "https://api.github.com/repos/${{ github.repository_owner }}/codePost-ui/dispatches" -d "$body"
 
             - name: Summary
+              env:
+                  VERSION: ${{ steps.version.outputs.version }}
               run: |
-                  echo "## Release branch created" >> "$GITHUB_STEP_SUMMARY"
-                  echo "" >> "$GITHUB_STEP_SUMMARY"
-                  echo "Branch: \`release/${{ steps.version.outputs.version }}\`" >> "$GITHUB_STEP_SUMMARY"
-                  echo "Created from: \`main\`" >> "$GITHUB_STEP_SUMMARY"
-                  echo "" >> "$GITHUB_STEP_SUMMARY"
-                  echo "**Next steps:**" >> "$GITHUB_STEP_SUMMARY"
-                  echo "1. Test on the release branch" >> "$GITHUB_STEP_SUMMARY"
-                  echo "2. Deploy to production via the **Deploy to Production** workflow with \`ref: release/${{ steps.version.outputs.version }}\`" >> "$GITHUB_STEP_SUMMARY"
+                  {
+                    echo "## Release branch created"
+                    echo ""
+                    echo "Branch: \`release/${VERSION}\` (from \`main\`, with the version bump committed)"
+                    echo ""
+                    echo "**Next steps:**"
+                    echo "1. Test on the release branch"
+                    echo "2. Deploy to production via the **Deploy to Production** workflow with \`ref: release/${VERSION}\`"
+                    echo "3. Merge the \`chore(release): ${VERSION}\` PR into main"
+                  } >> "$GITHUB_STEP_SUMMARY"

@@ -64,6 +64,28 @@ python manage.py quiz_attempts_in_progress      # deploy safety: whose quiz cloc
 - **Error responses**: every error body carries a string `detail` — that is what the SPA (`apiErrorMessage`), the SDK and the agent layer read. Prefer raising DRF exceptions (`ValidationError`, `PermissionDenied`, `NotFound`) or the `core/permissions/helpers.py` `returnForbidden()` / `returnNotFound(msg)` / `returnInvalid(msg)` helpers (400, say *why*); `core/exceptions.py` translates model `ValidationError` → 400, `IntegrityError` → 409, `DoesNotExist` → 404, body-too-big → 413, and `ErrorBodyShapeMiddleware` adds `detail` to legacy `{"error": …}` / bare-string bodies. Never `Model.objects.get(id=pk)` in a view without `get_object_or_404`; never return `str(e)` of an unexpected exception; an AI-provider failure is a 502, not a 500. Unknown routes and crashes answer JSON via `handler404`/`handler500`. Regression net: `core/tests/test_error_shapes.py`.
 - **Upload limits**: all sizes come from `core/constants.py` (`MAX_REQUEST_BODY_BYTES` drives `DATA_UPLOAD_MAX_MEMORY_SIZE` and must equal nginx's `client_max_body_size` here and in the codePost repo's `deploy/proxy.conf.template`). Per-file caps measure decoded bytes (`core/serializers/file.py:content_size_bytes`). `GET /system/uploadLimits/` publishes them for the UI. Regression net: `core/tests/test_upload_body_size.py`.
 
+## Versioning & Releases
+
+- **Every change that users, instructors, SDK/UI clients or operators can notice adds a line under
+  `## [Unreleased]` in `CHANGELOG.md`** (`### Added` / `### Changed` / `### Fixed`), in the same PR.
+- **Before finishing any change, decide whether it needs a version bump and tell the user which
+  one** — don't bump silently, and don't skip the question. codePost-api and codePost-ui share
+  version numbers.
+  - **patch** (`x.y.Z`): bug fixes, performance, ops/config with no API contract change.
+  - **minor** (`x.Y.0`): new endpoints, query params, fields or features; behavior changes that
+    existing clients tolerate.
+  - **major** (`X.0.0`): breaking API changes — removed/renamed fields or endpoints, or changed
+    defaults the UI, the Python/TS SDKs or the Jupyter extension rely on.
+- **Never hand-edit version numbers.** The version lives in `pyproject.toml`,
+  `SPECTACULAR_SETTINGS['VERSION']` (`codepost/settings.py`) and `schema.yaml`;
+  `scripts/bump_version.py X.Y.Z "Title"` sets all three and turns `[Unreleased]` into
+  `[X.Y.Z] — Title`. Releases normally run it through the **Create Release Branch** workflow
+  (`bump` = patch/minor/major, `ui` also cuts the same codePost-ui version). Regression net:
+  `core/tests/test_version.py` fails if the files disagree.
+- **Commit messages are Conventional Commits** (`fix(scope): …`, `feat: …`, release commits
+  `chore(release): X.Y.Z`); CI runs commitlint with `@commitlint/config-conventional`, so body
+  lines must be ≤ 100 characters.
+
 ## Important Gotchas
 
 - **Assignment lifecycle**: `Assignment.state` (draft/visible/preview/published/closed/archived) is the source of truth — see `docs/assignment_lifecycle.md`. The legacy `isVisible`/`isReleased` columns are **gone** (the API returns them read-only, derived from state; writes 400). Work/visibility gates read `state`; grading reveals (rubric, full tests, finalized-submission views) read `feedbackReleased`. New assignments default to `draft`; `AssignmentFactory` pins `state='preview'`.

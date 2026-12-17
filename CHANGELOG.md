@@ -14,6 +14,15 @@ The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Create Release Branch** commits the version bump on the release branch: it runs
+  `scripts/bump_version.py`, which sets the version in `pyproject.toml`, `SPECTACULAR_SETTINGS` and
+  `schema.yaml` and turns `[Unreleased]` into `[<version>] — <title>`. New inputs: `bump`
+  (patch/minor/major from the latest tag), `title`, and `ui` (cut the same codePost-ui version). It
+  opens a PR from the release branch back into main. `core/tests/test_version.py` fails CI when the
+  version files disagree.
+
 ## [4.5.1] — API Memory Fixes
 
 ### Fixed
