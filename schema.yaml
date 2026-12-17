@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: codePost API
-  version: 4.5.0
+  version: 4.5.1
   description: |2
 
     An API for administrators to mine course data and automate common tasks.
@@ -12351,6 +12351,11 @@ paths:
         schema:
           type: integer
         required: true
+      - in: query
+        name: compact
+        schema:
+          type: string
+        description: If set to '1', return submissions without nested file data.
       - in: path
         name: id
         schema:

@@ -2,7 +2,7 @@
 from core.models import Section, Submission, Assignment
 
 from core.serializers.section import SectionSerializer
-from core.serializers.submission import AnonymousSubmissionSerializer, SubmissionSerializer
+from core.serializers.submission import AnonymousSubmissionSerializer, AnonymousSubmissionSerializerWithoutFiles, SubmissionSerializer, SubmissionSerializerWithoutFiles
 
 from core.views.template import ListProtectedViewSet
 from rest_framework.permissions import IsAuthenticated
@@ -42,6 +42,8 @@ class SectionViewSet(ListProtectedViewSet):
       responses=SubmissionSerializer(many=True),
       parameters=[
           OpenApiParameter(name="assignment", required=True, type=int, location=OpenApiParameter.QUERY),
+          OpenApiParameter(name="compact", required=False, type=str, location=OpenApiParameter.QUERY,
+                           description="If set to '1', return submissions without nested file data."),
       ],
   )
   @action(detail=True, methods=["GET"])
@@ -62,18 +64,25 @@ class SectionViewSet(ListProtectedViewSet):
     except Assignment.DoesNotExist:
         return returnForbidden()
 
+    compact = self.request.query_params.get('compact', None)
+    isCompact = compact is not None and compact != '0'
+
     # select_related/prefetch_related mirror the assignment submissions action: the serializer
     # walks grader, assignment->course, students, files (+ per-file comments/edit), and tests.
+    # compact skips the files entirely — their contents can be hundreds of MB per assignment.
     submissions = (
         Submission.objects.filter(students__in=section.students.all(), assignment=assignment)
         .select_related('grader', 'assignment__course')
-        .prefetch_related('students', 'files', 'files__comments', 'files__edit', 'tests')
+        .prefetch_related('students', 'tests')
     )
+    if not isCompact:
+        submissions = submissions.prefetch_related('files', 'files__comments', 'files__edit')
 
     if assignment.anonymousGrading and not canViewUnanonymizedSubmissions(user, course):
-        serializer = AnonymousSubmissionSerializer(submissions, many=True, context={'request': request})
+        serializerClass = AnonymousSubmissionSerializerWithoutFiles if isCompact else AnonymousSubmissionSerializer
     else:
-        serializer = SubmissionSerializer(submissions, many=True, context={'request': request})
+        serializerClass = SubmissionSerializerWithoutFiles if isCompact else SubmissionSerializer
+    serializer = serializerClass(submissions, many=True, context={'request': request})
 
     return Response(serializer.data)
 
